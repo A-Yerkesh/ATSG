@@ -1,7 +1,7 @@
 --  Builds the program that converts the pseudo-AIP airspace description
 --  to JSON.
 
-with "../../build_switches.gpr";
+with "build_switches.gpr";
 
 project Aip_To_Json is
 

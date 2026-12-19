@@ -8,10 +8,12 @@ used.
 ```
 ATSG/
   CLAUDE.md
-  build_switches.gpr          compiler and binder switches shared by all Ada programs
   docs/                       agreed conventions, formats and this structure
   data/                       input data shared by programs
     airspace.txt              airspace description (pseudo-AIP)
+  toolchain/                  crate atsg_toolchain: versions and build switches
+    alire.toml                exact versions of toolchain and libraries
+    build_switches.gpr        compiler and binder switches shared by all Ada programs
   modules/                    Ada programs with no more specific group
     aip_to_json/              converts the pseudo-AIP airspace description to JSON
       alire.toml
@@ -27,10 +29,23 @@ ATSG/
 ## Ada programs
 
 - Each program has its own folder and is its own Alire crate.
-- Compiler and binder switches (all warnings, warnings as errors, style
-  checks) are defined once in `build_switches.gpr` and used by every program.
 - Code shared by several programs becomes a library crate of its own, used
   through a path pin in `alire.toml`.
+
+## Toolchain and versions
+
+- All Ada programs build with identical versions of the compiler, the build
+  tool and the libraries.
+- The exact versions are written only in `toolchain/alire.toml`. A version
+  changes there and nowhere else.
+- Every Ada program depends on the crate `atsg_toolchain` through a path pin
+  to `toolchain/`.
+- A program lists each library it uses directly with any version (`"*"`);
+  the exact version comes from `atsg_toolchain`.
+- Compiler and binder switches (all warnings, warnings as errors, style
+  checks) are defined once in `toolchain/build_switches.gpr`. Programs use it
+  by name, without a path.
+- Each crate's resolved dependencies, `alire/alire.lock`, are committed.
 
 ## Tests
 
@@ -49,5 +64,5 @@ ATSG/
 
 ## Generated files
 
-Build output (`obj/`, `bin/`, `alire/`, `config/`) and generated data
-(`hmi/airspace.json`) are not committed.
+Build output (`obj/`, `bin/`, `alire/` except `alire/alire.lock`, `config/`)
+and generated data (`hmi/airspace.json`) are not committed.

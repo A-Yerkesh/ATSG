@@ -11,4 +11,8 @@ generate_gpr = false
 generate_c = false
 
 [[depends-on]]
-aunit = "^26.0.0"
+atsg_toolchain = "*"
+aunit = "*"
+
+[[pins]]
+atsg_toolchain = { path = "../../toolchain" }

@@ -1,0 +1,18 @@
+# Exact toolchain and library versions used by all ATSG Ada programs.
+
+name = "atsg_toolchain"
+description = "Fixed toolchain, library versions and build switches for ATSG"
+version = "0.1.0"
+authors = ["Arman Yerkesh"]
+
+project-files = ["build_switches.gpr"]
+
+[configuration]
+generate_ada = false
+generate_gpr = false
+generate_c = false
+
+[[depends-on]]
+gnat_native = "=16.1.0"
+gprbuild = "=26.0.1"
+aunit = "=26.0.0"

@@ -1,7 +1,8 @@
 # Ada and Alire build output.
 obj/
 bin/
-alire/
+**/alire/*
+!**/alire/alire.lock
 config/
 
 # Generated data.
