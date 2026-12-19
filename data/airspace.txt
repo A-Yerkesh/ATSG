@@ -1,0 +1,100 @@
+# Airspace of the ATSG model: FIRs WEST and EAST, their aerodromes and
+# airspace volumes.
+
+# Upper control area of western flight information region.
+AIRSPACE CTA-W-UPPER
+  TYPE      CTA
+  CLASS     C
+  ANSP      ANSP-WEST
+  UNIT      ACC
+  LATERAL   623000N 0150000E - 623000N 0250000E - 573000N 0250000E - 573000N 0150000E
+  UPPER     UNL
+  LOWER     FL 245
+END
+
+# Lower control area of western flight information region.
+AIRSPACE CTA-W-LOWER
+  TYPE      CTA
+  CLASS     C
+  ANSP      ANSP-WEST
+  UNIT      ACC
+  LATERAL   623000N 0150000E - 623000N 0250000E - 573000N 0250000E - 573000N 0150000E
+  UPPER     FL 245
+  LOWER     FL 95
+END
+
+# Upper control area of eastern flight information region.
+AIRSPACE CTA-E-UPPER
+  TYPE      CTA
+  CLASS     C
+  ANSP      ANSP-EAST
+  UNIT      ACC
+  LATERAL   623000N 0250000E - 623000N 0350000E - 573000N 0350000E - 573000N 0250000E
+  UPPER     UNL
+  LOWER     FL 245
+END
+
+# Lower control area of eastern flight information region.
+AIRSPACE CTA-E-LOWER
+  TYPE      CTA
+  CLASS     C
+  ANSP      ANSP-EAST
+  UNIT      ACC
+  LATERAL   623000N 0250000E - 623000N 0350000E - 573000N 0350000E - 573000N 0250000E
+  UPPER     FL 245
+  LOWER     FL 95
+END
+
+# Terminal control area around western aerodrome.
+AIRSPACE TMA-W
+  TYPE      TMA
+  CLASS     C
+  ANSP      ANSP-WEST
+  UNIT      APP
+  LATERAL   CIRCLE RADIUS 50 NM CENTRED ON 600000N 0170000E
+  UPPER     FL 95
+  LOWER     2500 FT AMSL
+END
+
+# Terminal control area around eastern aerodrome.
+AIRSPACE TMA-E
+  TYPE      TMA
+  CLASS     C
+  ANSP      ANSP-EAST
+  UNIT      APP
+  LATERAL   CIRCLE RADIUS 50 NM CENTRED ON 600000N 0330000E
+  UPPER     FL 95
+  LOWER     2500 FT AMSL
+END
+
+# Control zone around western aerodrome.
+AIRSPACE CTR-W
+  TYPE      CTR
+  CLASS     D
+  ANSP      ANSP-WEST
+  UNIT      TWR
+  LATERAL   CIRCLE RADIUS 10 NM CENTRED ON 600000N 0170000E
+  UPPER     2500 FT AMSL
+  LOWER     SFC
+END
+
+# Control zone around eastern aerodrome.
+AIRSPACE CTR-E
+  TYPE      CTR
+  CLASS     D
+  ANSP      ANSP-EAST
+  UNIT      TWR
+  LATERAL   CIRCLE RADIUS 10 NM CENTRED ON 600000N 0330000E
+  UPPER     2500 FT AMSL
+  LOWER     SFC
+END
+
+# Aerodrome of western flight information region.
+AERODROME APTW
+  POSITION  600000N 0170000E
+END
+
+# Aerodrome of eastern flight information region.
+AERODROME APTE
+  POSITION  600000N 0330000E
+END

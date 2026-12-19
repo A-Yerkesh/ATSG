@@ -36,7 +36,7 @@ As the aerodrome reference point (ARP) in AIP AD 2.
 
 ```
 AERODROME APTW
-  POSITION  600000N 0164000E
+  POSITION  600000N 0170000E
 END
 ```
 
@@ -54,7 +54,7 @@ END
 
 ```
 AIRSPACE <name>
-  TYPE      CTR | TMA | SECTOR
+  TYPE      CTR | TMA | CTA
   CLASS     A | B | C | D | E | F | G
   ANSP      <name>
   UNIT      TWR | APP | ACC
@@ -78,23 +78,29 @@ Vertical limits, one of:
 Upper limit comes before lower limit, as in AIP tables. The vertical range is
 half-open: [lower, upper). The lower limit must be below the upper limit.
 
+### Consistency between volumes
+
+- Airspace volumes never overlap: no point belongs to two volumes.
+- Space not covered by any volume is uncontrolled, class G.
+- Volumes that touch share exactly the same boundary coordinates.
+
 ## Example
 
 ```
 AIRSPACE CTR-W
   TYPE      CTR
   CLASS     D
-  ANSP      WEST
+  ANSP      ANSP-WEST
   UNIT      TWR
-  LATERAL   CIRCLE RADIUS 8 NM CENTRED ON 600000N 0164000E
+  LATERAL   CIRCLE RADIUS 10 NM CENTRED ON 600000N 0170000E
   UPPER     2500 FT AMSL
   LOWER     SFC
 END
 
-AIRSPACE ACC-W-LOWER
-  TYPE      SECTOR
+AIRSPACE CTA-W-LOWER
+  TYPE      CTA
   CLASS     C
-  ANSP      WEST
+  ANSP      ANSP-WEST
   UNIT      ACC
   LATERAL   623000N 0150000E - 623000N 0250000E - 573000N 0250000E - 573000N 0150000E
   UPPER     FL 245
@@ -112,6 +118,11 @@ Under the model simplifications in `docs/conventions.md`:
 | `<n> FT AMSL` | n |
 | `FL <n>` | n × 100 |
 | `UNL` | 66 000 |
+
+- Polygon edges are straight lines in latitude and longitude, not great
+  circles.
+- An FIR is not described by a block of its own. Its lateral boundary is the
+  boundary of its CTAs.
 
 ## Not supported
 
