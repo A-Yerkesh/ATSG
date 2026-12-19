@@ -1,0 +1,14 @@
+name = "aip_to_json"
+description = "Converts the pseudo-AIP airspace description to JSON"
+version = "0.1.0-dev"
+authors = ["Arman Yerkesh"]
+
+executables = ["aip_to_json"]
+
+[configuration]
+generate_ada = false
+generate_gpr = false
+generate_c = false
+
+[[depends-on]]
+aunit = "^26.0.0"

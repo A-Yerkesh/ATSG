@@ -1,0 +1,25 @@
+--  Compiler and binder switches shared by all ATSG Ada programs.
+
+abstract project Build_Switches is
+
+   Ada_Compiler_Switches :=
+     ("-gnat2022",  --  Ada 2022
+      "-gnatwa",    --  all common warnings
+      "-gnatwe",    --  warnings are errors
+      "-gnaty",     --  default style checks
+      "-gnata",     --  check contracts and assertions at run time
+      "-gnatVa",    --  all validity checks
+      "-gnato",     --  overflow checks
+      "-gnatf",     --  full error messages
+      "-g");        --  debug information
+
+   package Compiler is
+      for Default_Switches ("Ada") use Ada_Compiler_Switches;
+   end Compiler;
+
+   package Binder is
+      --  Symbolic traceback on unhandled exceptions.
+      for Default_Switches ("Ada") use ("-Es");
+   end Binder;
+
+end Build_Switches;

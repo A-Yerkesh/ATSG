@@ -1,0 +1,8 @@
+# Ada and Alire build output.
+obj/
+bin/
+alire/
+config/
+
+# Generated data.
+/hmi/airspace.json
