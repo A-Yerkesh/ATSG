@@ -72,3 +72,93 @@ All pieces that model the physical world share these simplifications:
 - Atmospheric pressure is always standard: flight level = altitude in feet
   / 100, and feet AMSL equal pressure altitude.
 - No terrain.
+
+## Naming in Ada
+
+- Every type and subtype name ends in `_Type`, so that it never clashes with
+  the name of an object or component.
+- Names carry their unit, in both the type and the object.
+
+```ada
+subtype Latitude_Deg_Type is Degrees_Type range -90.0 .. 90.0;
+
+Latitude_Deg : Latitude_Deg_Type := 0.0;
+```
+
+## Renaming in Ada
+
+- `renames` is fine for objects that cannot change: constants, `in`
+  parameters and parts of them, for example a slice of an input text.
+- Renaming an object that can change gives one changing object two names.
+  It is avoided; where it is needed, it is flagged in review and justified
+  in a comment.
+
+## Error handling in Ada
+
+An operation that can fail returns a result record with a Boolean
+discriminant. The result holds a value only on success and an error only on
+failure, so neither can be read in the wrong case.
+
+```ada
+type Position_Error_Type is (Wrong_Length, Not_A_Digit, ...);
+
+type Position_Result_Type (Parsed_Successfully : Boolean) is record
+   case Parsed_Successfully is
+      when True  => Position : Position_Type;
+      when False => Error    : Position_Error_Type;
+   end case;
+end record;
+
+function Parse_Position (Text : String) return Position_Result_Type;
+```
+
+```ada
+Reference_Point : constant Position_Result_Type := Parse_Position (Text);
+
+if Reference_Point.Parsed_Successfully then
+   --  use Reference_Point.Position
+else
+   --  report Reference_Point.Error
+end if;
+```
+
+- The structure is the same everywhere: a Boolean discriminant, one value
+  component for success, one component named `Error` for failure.
+- The names of the discriminant and the value component depend on the
+  context, so that the code reads as plain English:
+  `Latitude.Parsed_Successfully`, `File.Read_Successfully`.
+- The error is an enumeration of reasons, not a text. Text for people is
+  produced where the error is reported.
+- Exceptions are not used to signal failures. Reading the wrong component
+  is a programming error, not a normal case.
+- The discriminant has no default, so no result exists without an explicit
+  success or failure.
+- A function that chooses between several results has a single `return` of
+  one conditional expression. Every path then ends in exactly one result,
+  and the compiler rejects a missing `else`.
+- Success is the first branch and requires every validity condition to hold.
+  All other paths, including the final `else`, are failures. Each condition
+  is named once and used both for success and for choosing the error.
+- Each specific error has its own `elsif` with its own condition. The final
+  `else` gives a general error for cases nobody foresaw; a specific error is
+  never chosen by elimination.
+- Exception: where it is evident in one place that the branches cover every
+  possible case, the last specific error may be the `else`. For example, a
+  single condition that is either valid or not. Where seeing that all cases
+  are covered needs reasoning or searching the code, the general error stays,
+  so the reviewer is certain that unforeseen cases are covered too.
+
+```ada
+Minutes_Are_Valid : constant Boolean := Minutes < Minutes_Per_Degree;
+Seconds_Are_Valid : constant Boolean := Seconds < Seconds_Per_Minute;
+...
+return
+  (if Minutes_Are_Valid and then Seconds_Are_Valid then
+     (Parsed_Successfully => True, Angle_Deg => Angle_Deg)
+   elsif not Minutes_Are_Valid then
+     (Parsed_Successfully => False, Error => Minutes_Out_Of_Range)
+   elsif not Seconds_Are_Valid then
+     (Parsed_Successfully => False, Error => Seconds_Out_Of_Range)
+   else
+     (Parsed_Successfully => False, Error => Unexpected_Error));
+```

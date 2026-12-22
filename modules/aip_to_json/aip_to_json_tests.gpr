@@ -1,0 +1,21 @@
+--  Builds the tests of the module that converts the pseudo-AIP airspace
+--  description to JSON.
+
+with "build_switches.gpr";
+with "aunit.gpr";
+
+project Aip_To_Json_Tests is
+
+   for Source_Dirs use ("src", "tests");
+   for Object_Dir use "obj/tests";
+   for Exec_Dir use "bin";
+   for Main use ("aip_to_json-tests-main.adb");
+
+   package Builder is
+      for Executable ("aip_to_json-tests-main.adb") use "aip_to_json_tests";
+   end Builder;
+
+   package Compiler renames Build_Switches.Compiler;
+   package Binder renames Build_Switches.Binder;
+
+end Aip_To_Json_Tests;

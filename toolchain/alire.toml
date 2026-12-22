@@ -1,4 +1,4 @@
-# Exact toolchain and library versions used by all ATSG Ada programs.
+# Exact toolchain and library versions used by all ATSG Ada modules.
 
 name = "atsg_toolchain"
 description = "Fixed toolchain, library versions and build switches for ATSG"

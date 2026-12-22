@@ -1,4 +1,4 @@
---  Compiler and binder switches shared by all ATSG Ada programs.
+--  Compiler and binder switches shared by all ATSG Ada modules.
 
 abstract project Build_Switches is
 
