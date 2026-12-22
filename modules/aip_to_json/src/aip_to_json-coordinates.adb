@@ -1,4 +1,4 @@
-with Ada.Characters.Handling;
+with Aip_To_Json.Text_Checks;
 
 package body Aip_To_Json.Coordinates is
 
@@ -64,10 +64,6 @@ package body Aip_To_Json.Coordinates is
          when False => Error     : Position_Error_Type;
       end case;
    end record;
-
-   --  True if every character is a decimal digit, e.g. "601208".
-   function Is_All_Digits (Text : String) return Boolean is
-     (for all Symbol of Text => Ada.Characters.Handling.Is_Digit (Symbol));
 
    --  Angle from its parts, e.g. 60 deg 12 min 08 sec south gives -60.2022,
    --  or the reason why the parts are out of range for the format.
@@ -138,7 +134,8 @@ package body Aip_To_Json.Coordinates is
       Is_Negative_Hemisphere : constant Boolean :=
         Letter = Hemisphere_Letters (Format.Negative_Hemisphere);
 
-      Digits_Are_Valid    : constant Boolean := Is_All_Digits (Number_Text);
+      Digits_Are_Valid    : constant Boolean :=
+        Text_Checks.Is_All_Digits (Number_Text);
       Hemisphere_Is_Valid : constant Boolean :=
         Is_Positive_Hemisphere or else Is_Negative_Hemisphere;
    begin

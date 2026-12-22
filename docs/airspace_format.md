@@ -75,6 +75,9 @@ Vertical limits, one of:
 - `FL <n>` — flight level
 - `UNL` — unlimited
 
+`<n>` is a whole number. Leading zeros are allowed, as in AIP:
+`FL 095` is the same as `FL 95`.
+
 Upper limit comes before lower limit, as in AIP tables. The vertical range is
 half-open: [lower, upper). The lower limit must be below the upper limit.
 
