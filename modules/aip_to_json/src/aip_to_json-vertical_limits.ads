@@ -1,7 +1,7 @@
 --  Vertical limits of airspace volumes and reading them from text written
 --  as in AIP.
 
-package Aip_To_Json.Vertical_Limits is
+package Aip_To_Json.Vertical_Limits with Preelaborate is
 
    Feet_Per_Flight_Level : constant := 100;
 

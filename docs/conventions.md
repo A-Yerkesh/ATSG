@@ -102,6 +102,18 @@ above that constant.
 Test packages are exempt: each test procedure keeps its declaration
 directly above its body. The test report lists which tests exist.
 
+## Package categories in Ada
+
+Each package gets the strongest category it can meet; the compiler checks
+it:
+- `Pure` if it has no state at all and uses only `Pure` packages;
+- otherwise `Preelaborate` if its initial state needs no code to run: no
+  package-level values computed by function calls, no start-up statements;
+- otherwise no category.
+
+Low-level shared packages are categorised first, because a package can only
+have a category if every package it uses has one too.
+
 ## Renaming in Ada
 
 - `renames` is fine for objects that cannot change: constants, `in`
