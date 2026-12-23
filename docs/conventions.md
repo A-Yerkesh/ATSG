@@ -162,6 +162,19 @@ end if;
   to a lower-level package fails, the caller reports one error of its own,
   e.g. `Invalid_Position`, and the lower-level reason is not passed on.
   Lower-level reasons may later be recorded in a log; there is none yet.
+- Where several lower-level errors map to errors of the caller, one
+  function with a `case` expression does the translation, so the compiler
+  checks that every lower-level error is translated:
+
+```ada
+function To_Radius_Error
+  (Error : Text_Utilities.Whole_Number_Error_Type)
+   return Lateral_Limit_Error_Type
+is (case Error is
+      when Text_Utilities.Not_A_Number     => Radius_Not_A_Number,
+      when Text_Utilities.Too_Many_Digits  => Radius_Out_Of_Range,
+      when Text_Utilities.Unexpected_Error => Unexpected_Error);
+```
 - Exceptions are not used to signal failures. Reading the wrong component
   is a programming error, not a normal case.
 - The discriminant has no default, so no result exists without an explicit

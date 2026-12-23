@@ -12,6 +12,16 @@ package body Aip_To_Json.Vertical_Limits is
    Flight_Level_Prefix : constant String := "FL ";
    Feet_Amsl_Suffix    : constant String := " FT AMSL";
 
+   --  Error of a vertical limit for the reason why its number could not be
+   --  read.
+   function To_Limit_Error
+     (Error : Text_Utilities.Whole_Number_Error_Type)
+      return Vertical_Limit_Error_Type
+   is (case Error is
+         when Text_Utilities.Not_A_Number     => Not_A_Number,
+         when Text_Utilities.Too_Many_Digits  => Altitude_Out_Of_Range,
+         when Text_Utilities.Unexpected_Error => Unexpected_Error);
+
    --  Limit from the number in its text, e.g. 95 as a flight level gives
    --  9500 ft, or the reason why it is above the highest altitude.
    function To_Limit
@@ -53,20 +63,15 @@ package body Aip_To_Json.Vertical_Limits is
       Reference   : Numeric_Limit_Reference_Type)
       return Vertical_Limit_Result_Type
    is
-      use type Text_Utilities.Whole_Number_Error_Type;
-
       Number : constant Text_Utilities.Whole_Number_Result_Type :=
         Text_Utilities.Parse_Whole_Number (Number_Text);
    begin
       return
         (if Number.Parsed_Successfully then
            To_Limit (Number.Value, Reference)
-         elsif Number.Error = Text_Utilities.Not_A_Number then
-           (Parsed_Successfully => False, Error => Not_A_Number)
-         elsif Number.Error = Text_Utilities.Too_Many_Digits then
-           (Parsed_Successfully => False, Error => Altitude_Out_Of_Range)
          else
-           (Parsed_Successfully => False, Error => Unexpected_Error));
+           (Parsed_Successfully => False,
+            Error               => To_Limit_Error (Number.Error)));
    end Parse_Number_Limit;
 
    function Parse_Vertical_Limit
