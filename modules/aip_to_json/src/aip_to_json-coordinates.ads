@@ -40,4 +40,9 @@ package Aip_To_Json.Coordinates is
    --  and outputs parsed position or a failure reason.
    function Parse_Position (Text : String) return Position_Result_Type;
 
+   --  True if two positions read from text are the same point on the Earth,
+   --  also when written differently: e.g. 0 deg N and 0 deg S, 180 deg E
+   --  and 180 deg W, or a pole with any longitude.
+   function Is_Same_Point (First, Second : Position_Type) return Boolean;
+
 end Aip_To_Json.Coordinates;

@@ -220,4 +220,33 @@ package body Aip_To_Json.Coordinates is
            (Parsed_Successfully => False, Error => Wrong_Length));
    end Parse_Position;
 
+   --  Largest difference between two angles that still counts as the same
+   --  angle: half a second of arc.
+   Same_Angle_Tolerance_Deg : constant Degrees_Type :=
+     0.5 / Degrees_Type (Seconds_Per_Degree);
+
+   --  360 degrees: the longitudes 180 deg E and 180 deg W are this far apart
+   --  in numbers, but are the same meridian.
+   Full_Circle_Deg : constant Degrees_Type :=
+     Longitude_Deg_Type'Last - Longitude_Deg_Type'First;
+
+   function Is_Same_Point (First, Second : Position_Type) return Boolean is
+      Latitude_Difference_Deg  : constant Degrees_Type :=
+        abs (First.Latitude_Deg - Second.Latitude_Deg);
+      Longitude_Difference_Deg : constant Degrees_Type :=
+        abs (First.Longitude_Deg - Second.Longitude_Deg);
+
+      Is_Same_Latitude  : constant Boolean :=
+        Latitude_Difference_Deg < Same_Angle_Tolerance_Deg;
+      Is_Same_Longitude : constant Boolean :=
+        Longitude_Difference_Deg < Same_Angle_Tolerance_Deg
+        or else Full_Circle_Deg - Longitude_Difference_Deg
+                  < Same_Angle_Tolerance_Deg;
+      Is_At_Pole        : constant Boolean :=
+        abs First.Latitude_Deg
+          > Latitude_Deg_Type'Last - Same_Angle_Tolerance_Deg;
+   begin
+      return Is_Same_Latitude and then (Is_Same_Longitude or else Is_At_Pole);
+   end Is_Same_Point;
+
 end Aip_To_Json.Coordinates;

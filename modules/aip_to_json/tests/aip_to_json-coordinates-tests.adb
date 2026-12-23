@@ -249,6 +249,65 @@ package body Aip_To_Json.Coordinates.Tests is
       Assert_Error ("606000N 0170060E", Minutes_Out_Of_Range);
    end Test_Latitude_Error_First;
 
+   --  Fails the test unless the two texts are, or are not, the same point.
+   procedure Assert_Same_Point
+     (First_Text    : String;
+      Second_Text   : String;
+      Expected_Same : Boolean);
+
+   procedure Assert_Same_Point
+     (First_Text    : String;
+      Second_Text   : String;
+      Expected_Same : Boolean)
+   is
+      First  : constant Position_Result_Type := Parse_Position (First_Text);
+      Second : constant Position_Result_Type := Parse_Position (Second_Text);
+   begin
+      if First.Parsed_Successfully and then Second.Parsed_Successfully then
+         Assert
+           (Is_Same_Point (First.Position, Second.Position) = Expected_Same,
+            First_Text & " and " & Second_Text
+            & (if Expected_Same then " should be the same point"
+               else " should be different points"));
+      else
+         Assert (False, "could not read " & First_Text & " or " & Second_Text);
+      end if;
+   end Assert_Same_Point;
+
+   --  Treats equal positions, and the different texts of one point on the
+   --  equator, a meridian of 0 or 180 degrees, or a pole, as the same point.
+   procedure Test_Same_Point
+     (Test : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Same_Point
+     (Test : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (Test);
+   begin
+      Assert_Same_Point ("601208N 0170000E", "601208N 0170000E", True);
+      Assert_Same_Point ("000000N 0170000E", "000000S 0170000E", True);
+      Assert_Same_Point ("601208N 0000000E", "601208N 0000000W", True);
+      Assert_Same_Point ("601208N 1800000E", "601208N 1800000W", True);
+      Assert_Same_Point ("900000N 0170000E", "900000N 1200000W", True);
+      Assert_Same_Point ("900000S 0170000E", "900000S 0743000W", True);
+   end Test_Same_Point;
+
+   --  Treats positions one second apart, and the two poles, as different
+   --  points.
+   procedure Test_Different_Points
+     (Test : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Different_Points
+     (Test : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (Test);
+   begin
+      Assert_Same_Point ("601208N 0170000E", "601209N 0170000E", False);
+      Assert_Same_Point ("601208N 0170000E", "601208N 0170001E", False);
+      Assert_Same_Point ("601208N 1795959E", "601208N 1800000W", False);
+      Assert_Same_Point ("900000N 0170000E", "900000S 0170000E", False);
+   end Test_Different_Points;
+
    overriding procedure Register_Tests (Test : in out Test_Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -278,6 +337,10 @@ package body Aip_To_Json.Coordinates.Tests is
         (Test, Test_Degrees_Out_Of_Range'Access, "degrees out of range");
       Register_Routine
         (Test, Test_Latitude_Error_First'Access, "latitude error first");
+      Register_Routine
+        (Test, Test_Same_Point'Access, "same point");
+      Register_Routine
+        (Test, Test_Different_Points'Access, "different points");
    end Register_Tests;
 
    overriding function Name

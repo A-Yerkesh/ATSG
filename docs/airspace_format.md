@@ -131,3 +131,23 @@ Under the model simplifications in `docs/conventions.md`:
 
 Arcs, limits defined "along" another boundary, frequencies and hours of
 operation. Real AIP data uses them; this format does not.
+
+## Limits and unchecked rules
+
+Limits of values; anything beyond them is an error:
+- A polygon has 3 to 20 corners.
+- A circle's radius is a whole number of NM, from 1 to 500.
+
+The last corner of a polygon must not repeat the first. Two corners are the
+same point if their texts are equal, and also in these cases, where
+different texts denote the same point:
+- the equator: `000000N` and `000000S`;
+- the prime meridian: `0000000E` and `0000000W`;
+- the 180° meridian: `1800000E` and `1800000W`;
+- a pole: `900000N` or `900000S` with any longitude.
+
+Not checked by the reader. A file that breaks these rules is accepted, and
+the rule is the author's responsibility:
+- polygons whose edges cross each other;
+- the order of the corners of a polygon;
+- overlaps between airspace volumes.
