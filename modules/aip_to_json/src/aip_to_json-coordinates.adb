@@ -14,13 +14,8 @@ package body Aip_To_Json.Coordinates is
    Minutes_Digits             : constant := 2;
    Seconds_Digits             : constant := 2;
    Hemisphere_Digits          : constant := 1;
-   Separator                  : constant String := " ";
 
    type Hemisphere_Type is (North, South, East, West);
-
-   --  Letter that marks each hemisphere in AIP text.
-   Hemisphere_Letters : constant array (Hemisphere_Type) of Character :=
-     [North => 'N', South => 'S', East => 'E', West => 'W'];
 
    --  What differs between latitude and longitude text, for example
    --  2 or 3 degree digits, N/S or E/W, at most 90 or 180 degrees.
@@ -30,6 +25,20 @@ package body Aip_To_Json.Coordinates is
       Negative_Hemisphere : Hemisphere_Type;
       Max_Degrees         : Degrees_Type;
    end record;
+
+   --  An angle in degrees, or the reason why it could not be read.
+   type Angle_Result_Type (Parsed_Successfully : Boolean) is record
+      case Parsed_Successfully is
+         when True  => Angle_Deg : Degrees_Type;
+         when False => Error     : Position_Error_Type;
+      end case;
+   end record;
+
+   Separator : constant String := " ";
+
+   --  Letter that marks each hemisphere in AIP text.
+   Hemisphere_Letters : constant array (Hemisphere_Type) of Character :=
+     [North => 'N', South => 'S', East => 'E', West => 'W'];
 
    --  Latitude, e.g. 601208N.
    Latitude_Format : constant Angle_Format_Type :=
@@ -57,13 +66,15 @@ package body Aip_To_Json.Coordinates is
    Position_Length  : constant Positive :=
      Latitude_Length + Separator'Length + Longitude_Length;
 
-   --  An angle in degrees, or the reason why it could not be read.
-   type Angle_Result_Type (Parsed_Successfully : Boolean) is record
-      case Parsed_Successfully is
-         when True  => Angle_Deg : Degrees_Type;
-         when False => Error     : Position_Error_Type;
-      end case;
-   end record;
+   --  Largest difference between two angles that still counts as the same
+   --  angle: half a second of arc.
+   Same_Angle_Tolerance_Deg : constant Degrees_Type :=
+     0.5 / Degrees_Type (Seconds_Per_Degree);
+
+   --  360 degrees: the longitudes 180 deg E and 180 deg W are this far apart
+   --  in numbers, but are the same meridian.
+   Full_Circle_Deg : constant Degrees_Type :=
+     Longitude_Deg_Type'Last - Longitude_Deg_Type'First;
 
    --  Angle from its parts, e.g. 60 deg 12 min 08 sec south gives -60.2022,
    --  or the reason why the parts are out of range for the format.
@@ -73,6 +84,25 @@ package body Aip_To_Json.Coordinates is
       Seconds     : Natural;
       Is_Negative : Boolean;
       Format      : Angle_Format_Type) return Angle_Result_Type;
+
+   --  Angle from its text in the AIP format, e.g. latitude "601208N"
+   --  gives 60.2022, or the reason why the text is not a valid angle.
+   function Parse_Angle
+     (Text   : String;
+      Format : Angle_Format_Type) return Angle_Result_Type
+     with Pre => Text'Length = Angle_Length (Format);
+
+   --  Position from a latitude and a longitude, or the reason why the
+   --  first of them that failed is not valid.
+   function To_Position
+     (Latitude  : Angle_Result_Type;
+      Longitude : Angle_Result_Type) return Position_Result_Type;
+
+   --  Position from a text of the right length, e.g. "601208N 0170000E",
+   --  or the reason why the text is not a valid position.
+   function Parse_Position_Of_Valid_Length
+     (Text : String) return Position_Result_Type
+     with Pre => Text'Length = Position_Length;
 
    function To_Angle
      (Degrees     : Natural;
@@ -106,13 +136,6 @@ package body Aip_To_Json.Coordinates is
          else
            (Parsed_Successfully => False, Error => Unexpected_Error));
    end To_Angle;
-
-   --  Angle from its text in the AIP format, e.g. latitude "601208N"
-   --  gives 60.2022, or the reason why the text is not a valid angle.
-   function Parse_Angle
-     (Text   : String;
-      Format : Angle_Format_Type) return Angle_Result_Type
-     with Pre => Text'Length = Angle_Length (Format);
 
    function Parse_Angle
      (Text   : String;
@@ -155,12 +178,6 @@ package body Aip_To_Json.Coordinates is
            (Parsed_Successfully => False, Error => Unexpected_Error));
    end Parse_Angle;
 
-   --  Position from a latitude and a longitude, or the reason why the
-   --  first of them that failed is not valid.
-   function To_Position
-     (Latitude  : Angle_Result_Type;
-      Longitude : Angle_Result_Type) return Position_Result_Type;
-
    function To_Position
      (Latitude  : Angle_Result_Type;
       Longitude : Angle_Result_Type) return Position_Result_Type
@@ -181,12 +198,6 @@ package body Aip_To_Json.Coordinates is
          else
            (Parsed_Successfully => False, Error => Unexpected_Error));
    end To_Position;
-
-   --  Position from a text of the right length, e.g. "601208N 0170000E",
-   --  or the reason why the text is not a valid position.
-   function Parse_Position_Of_Valid_Length
-     (Text : String) return Position_Result_Type
-     with Pre => Text'Length = Position_Length;
 
    function Parse_Position_Of_Valid_Length
      (Text : String) return Position_Result_Type
@@ -219,16 +230,6 @@ package body Aip_To_Json.Coordinates is
          else
            (Parsed_Successfully => False, Error => Wrong_Length));
    end Parse_Position;
-
-   --  Largest difference between two angles that still counts as the same
-   --  angle: half a second of arc.
-   Same_Angle_Tolerance_Deg : constant Degrees_Type :=
-     0.5 / Degrees_Type (Seconds_Per_Degree);
-
-   --  360 degrees: the longitudes 180 deg E and 180 deg W are this far apart
-   --  in numbers, but are the same meridian.
-   Full_Circle_Deg : constant Degrees_Type :=
-     Longitude_Deg_Type'Last - Longitude_Deg_Type'First;
 
    function Is_Same_Point (First, Second : Position_Type) return Boolean is
       Latitude_Difference_Deg  : constant Degrees_Type :=

@@ -85,6 +85,20 @@ subtype Latitude_Deg_Type is Degrees_Type range -90.0 .. 90.0;
 Latitude_Deg : Latitude_Deg_Type := 0.0;
 ```
 
+## Layout of Ada packages
+
+Declarations in a package spec or body come in this order:
+1. named numbers (`Seconds_Per_Minute : constant := 60;`);
+2. types, each followed by its subtypes;
+3. typed constants;
+4. variables;
+5. subprogram declarations and expression functions;
+6. subprogram bodies.
+
+The order is broken only where the code would not compile otherwise, for
+example an expression function that a constant needs, placed directly
+above that constant.
+
 ## Renaming in Ada
 
 - `renames` is fine for objects that cannot change: constants, `in`

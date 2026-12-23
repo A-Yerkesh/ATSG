@@ -5,6 +5,19 @@ with Aip_To_Json.Text_Checks;
 
 package body Aip_To_Json.Vertical_Limits is
 
+   --  A whole number, or the reason why it could not be read.
+   type Number_Result_Type (Parsed_Successfully : Boolean) is record
+      case Parsed_Successfully is
+         when True  => Value : Natural;
+         when False => Error : Vertical_Limit_Error_Type;
+      end case;
+   end record;
+
+   --  References whose limits are written with a number: FT AMSL and FL.
+   subtype Numeric_Limit_Reference_Type is Limit_Reference_Type
+     with Static_Predicate =>
+       Numeric_Limit_Reference_Type in Feet_Amsl | Flight_Level;
+
    Surface_Text        : constant String := "SFC";
    Unlimited_Text      : constant String := "UNL";
    Flight_Level_Prefix : constant String := "FL ";
@@ -17,17 +30,23 @@ package body Aip_To_Json.Vertical_Limits is
    --    Max_Significant_Digits         = 6 - 1 = 5
    Max_Significant_Digits : constant Positive := Altitude_Ft_Type'Width - 1;
 
-   --  A whole number, or the reason why it could not be read.
-   type Number_Result_Type (Parsed_Successfully : Boolean) is record
-      case Parsed_Successfully is
-         when True  => Value : Natural;
-         when False => Error : Vertical_Limit_Error_Type;
-      end case;
-   end record;
-
    --  Number written in decimal digits, e.g. "095" gives 95, or the reason
    --  why the text is not a number small enough for an altitude.
    function Parse_Number (Text : String) return Number_Result_Type;
+
+   --  Limit from the number in its text, e.g. 95 as a flight level gives
+   --  9500 ft, or the reason why it is above the highest altitude.
+   function To_Limit
+     (Number    : Natural;
+      Reference : Numeric_Limit_Reference_Type)
+      return Vertical_Limit_Result_Type;
+
+   --  Limit from the number part of its text, e.g. "095" as a flight level
+   --  gives 9500 ft, or the reason why the number is not valid.
+   function Parse_Number_Limit
+     (Number_Text : String;
+      Reference   : Numeric_Limit_Reference_Type)
+      return Vertical_Limit_Result_Type;
 
    function Parse_Number (Text : String) return Number_Result_Type is
       Zero_Digit_Set : constant Ada.Strings.Maps.Character_Set :=
@@ -55,18 +74,6 @@ package body Aip_To_Json.Vertical_Limits is
            (Parsed_Successfully => False, Error => Unexpected_Error));
    end Parse_Number;
 
-   --  References whose limits are written with a number: FT AMSL and FL.
-   subtype Numeric_Limit_Reference_Type is Limit_Reference_Type
-     with Static_Predicate =>
-       Numeric_Limit_Reference_Type in Feet_Amsl | Flight_Level;
-
-   --  Limit from the number in its text, e.g. 95 as a flight level gives
-   --  9500 ft, or the reason why it is above the highest altitude.
-   function To_Limit
-     (Number    : Natural;
-      Reference : Numeric_Limit_Reference_Type)
-      return Vertical_Limit_Result_Type;
-
    function To_Limit
      (Number    : Natural;
       Reference : Numeric_Limit_Reference_Type)
@@ -88,13 +95,6 @@ package body Aip_To_Json.Vertical_Limits is
          else
            (Parsed_Successfully => False, Error => Altitude_Out_Of_Range));
    end To_Limit;
-
-   --  Limit from the number part of its text, e.g. "095" as a flight level
-   --  gives 9500 ft, or the reason why the number is not valid.
-   function Parse_Number_Limit
-     (Number_Text : String;
-      Reference   : Numeric_Limit_Reference_Type)
-      return Vertical_Limit_Result_Type;
 
    function Parse_Number_Limit
      (Number_Text : String;
