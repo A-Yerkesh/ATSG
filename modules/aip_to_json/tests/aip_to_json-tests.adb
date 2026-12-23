@@ -1,11 +1,11 @@
 with Aip_To_Json.Coordinates.Tests;
-with Aip_To_Json.Text_Checks.Tests;
+with Aip_To_Json.Text_Utilities.Tests;
 with Aip_To_Json.Vertical_Limits.Tests;
 
 package body Aip_To_Json.Tests is
 
-   Text_Checks_Tests     : aliased
-     Aip_To_Json.Text_Checks.Tests.Test_Case_Type;
+   Text_Utilities_Tests     : aliased
+     Aip_To_Json.Text_Utilities.Tests.Test_Case_Type;
    Coordinates_Tests     : aliased
      Aip_To_Json.Coordinates.Tests.Test_Case_Type;
    Vertical_Limits_Tests : aliased
@@ -15,7 +15,7 @@ package body Aip_To_Json.Tests is
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
    begin
       AUnit.Test_Suites.Add_Test
-        (All_Tests_Suite'Access, Text_Checks_Tests'Access);
+        (All_Tests_Suite'Access, Text_Utilities_Tests'Access);
       AUnit.Test_Suites.Add_Test
         (All_Tests_Suite'Access, Coordinates_Tests'Access);
       AUnit.Test_Suites.Add_Test

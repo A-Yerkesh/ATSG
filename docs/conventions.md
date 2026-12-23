@@ -99,6 +99,9 @@ The order is broken only where the code would not compile otherwise, for
 example an expression function that a constant needs, placed directly
 above that constant.
 
+Test packages are exempt: each test procedure keeps its declaration
+directly above its body. The test report lists which tests exist.
+
 ## Renaming in Ada
 
 - `renames` is fine for objects that cannot change: constants, `in`
@@ -143,6 +146,10 @@ end if;
   `Latitude.Parsed_Successfully`, `File.Read_Successfully`.
 - The error is an enumeration of reasons, not a text. Text for people is
   produced where the error is reported.
+- A package's error type lists only that package's own reasons. When a call
+  to a lower-level package fails, the caller reports one error of its own,
+  e.g. `Invalid_Position`, and the lower-level reason is not passed on.
+  Lower-level reasons may later be recorded in a log; there is none yet.
 - Exceptions are not used to signal failures. Reading the wrong component
   is a programming error, not a normal case.
 - The discriminant has no default, so no result exists without an explicit

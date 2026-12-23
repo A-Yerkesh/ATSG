@@ -1,10 +1,10 @@
---  Tests of the simple checks on text shared by the packages that read the
---  pseudo-AIP airspace description.
+--  Tests of the small tools for checking and reading text, shared by the
+--  packages that read the pseudo-AIP airspace description.
 
 with AUnit;
 with AUnit.Test_Cases;
 
-package Aip_To_Json.Text_Checks.Tests is
+package Aip_To_Json.Text_Utilities.Tests is
 
    type Test_Case_Type is new AUnit.Test_Cases.Test_Case with null record;
 
@@ -15,4 +15,4 @@ package Aip_To_Json.Text_Checks.Tests is
    overriding function Name
      (Test : Test_Case_Type) return AUnit.Message_String;
 
-end Aip_To_Json.Text_Checks.Tests;
+end Aip_To_Json.Text_Utilities.Tests;

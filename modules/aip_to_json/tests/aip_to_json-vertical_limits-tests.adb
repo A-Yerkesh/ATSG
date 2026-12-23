@@ -164,6 +164,7 @@ package body Aip_To_Json.Vertical_Limits.Tests is
       Assert_Error ("FL 661", Altitude_Out_Of_Range);
       Assert_Error ("66001 FT AMSL", Altitude_Out_Of_Range);
       Assert_Error ("FL 100000", Altitude_Out_Of_Range);
+      Assert_Error ("FL 999999999", Altitude_Out_Of_Range);
       Assert_Error ("999999999999 FT AMSL", Altitude_Out_Of_Range);
    end Test_Altitude_Out_Of_Range;
 

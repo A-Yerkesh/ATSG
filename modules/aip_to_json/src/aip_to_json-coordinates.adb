@@ -1,4 +1,4 @@
-with Aip_To_Json.Text_Checks;
+with Aip_To_Json.Text_Utilities;
 
 package body Aip_To_Json.Coordinates is
 
@@ -158,7 +158,7 @@ package body Aip_To_Json.Coordinates is
         Letter = Hemisphere_Letters (Format.Negative_Hemisphere);
 
       Digits_Are_Valid    : constant Boolean :=
-        Text_Checks.Is_All_Digits (Number_Text);
+        Text_Utilities.Is_All_Digits (Number_Text);
       Hemisphere_Is_Valid : constant Boolean :=
         Is_Positive_Hemisphere or else Is_Negative_Hemisphere;
    begin
