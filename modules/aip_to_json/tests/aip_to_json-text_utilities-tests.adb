@@ -1,3 +1,4 @@
+with Ada.Characters.Latin_1;
 with AUnit.Assertions; use AUnit.Assertions;
 
 package body Aip_To_Json.Text_Utilities.Tests is
@@ -63,6 +64,30 @@ package body Aip_To_Json.Text_Utilities.Tests is
            (Line (Line'First .. Line'First + Value'Length - 1), " FT AMSL"),
          "part of a longer text");
    end Test_Ends_With;
+
+   --  Accepts names made of upper-case letters, digits and hyphens, and
+   --  rejects empty names, lower case, spaces and other characters.
+   procedure Test_Is_Valid_Identifier
+     (Test : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Is_Valid_Identifier
+     (Test : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (Test);
+   begin
+      Assert (Is_Valid_Identifier ("CTA-W-UPPER"), "volume name");
+      Assert (Is_Valid_Identifier ("APTW"), "aerodrome name");
+      Assert (Is_Valid_Identifier ("ANSP-WEST"), "ANSP name");
+      Assert (Is_Valid_Identifier ("TMA2"), "name with a digit");
+      Assert (not Is_Valid_Identifier (""), "empty name");
+      Assert (not Is_Valid_Identifier ("Cta-W"), "lower case");
+      Assert (not Is_Valid_Identifier ("CTA W"), "space");
+      Assert (not Is_Valid_Identifier ("CTA_W"), "underscore");
+      Assert
+        (not Is_Valid_Identifier
+               (Ada.Characters.Latin_1.UC_O_Diaeresis & "LAND"),
+         "letter outside A to Z");
+   end Test_Is_Valid_Identifier;
 
    --  Fails the test unless the text is read as the expected number.
    procedure Assert_Number (Text : String; Expected_Value : Natural);
@@ -148,6 +173,8 @@ package body Aip_To_Json.Text_Utilities.Tests is
       Register_Routine (Test, Test_Is_All_Digits'Access, "is all digits");
       Register_Routine (Test, Test_Starts_With'Access, "starts with");
       Register_Routine (Test, Test_Ends_With'Access, "ends with");
+      Register_Routine
+        (Test, Test_Is_Valid_Identifier'Access, "is valid identifier");
       Register_Routine (Test, Test_Whole_Number'Access, "whole number");
       Register_Routine
         (Test, Test_Whole_Number_Errors'Access, "whole number errors");

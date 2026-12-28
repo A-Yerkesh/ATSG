@@ -34,6 +34,13 @@ package Aip_To_Json.Text_Utilities with Preelaborate is
      (Text'Length >= Suffix'Length
       and then Text (Text'Last - Suffix'Length + 1 .. Text'Last) = Suffix);
 
+   --  True if the text is a name made only of upper-case letters A to Z,
+   --  digits and hyphens, e.g. "CTA-W-UPPER". The empty text is not one.
+   function Is_Valid_Identifier (Text : String) return Boolean is
+     (Text'Length > 0
+      and then
+        (for all Symbol of Text => Symbol in 'A' .. 'Z' | '0' .. '9' | '-'));
+
    --  Whole number written in decimal digits, with any number of leading
    --  zeros, e.g. "095" gives 95, or the reason why the text is not one.
    function Parse_Whole_Number

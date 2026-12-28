@@ -14,6 +14,9 @@ significant points and airspace volumes.
   statement is mandatory.
 - Any error (unknown keyword, wrong order, invalid value, missing statement)
   stops reading and reports the line number. Nothing is skipped silently.
+- Names are identifiers: 1 to 24 characters, only upper-case letters `A`
+  to `Z`, digits and `-`, e.g. `CTA-W-UPPER`. The ANSP of a volume is
+  written the same way.
 - Names are unique within the file.
 
 ## Coordinates
@@ -134,7 +137,13 @@ operation. Real AIP data uses them; this format does not.
 
 ## Limits and unchecked rules
 
+`POINT` blocks are defined by the format but not read yet: a file that
+contains one is rejected.
+
 Limits of values; anything beyond them is an error:
+- A file has at most 10 aerodromes and at most 100 airspace volumes. These
+  are only limits: the data read from a file holds exactly as many
+  aerodromes and volumes as the file defines.
 - A polygon has 3 to 20 corners.
 - A circle's radius is a whole number of NM, from 1 to 500.
 
