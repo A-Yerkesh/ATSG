@@ -89,6 +89,65 @@ package body Aip_To_Json.Text_Utilities.Tests is
          "letter outside A to Z");
    end Test_Is_Valid_Identifier;
 
+   --  Finds tab characters anywhere in a text.
+   procedure Test_Has_Tab (Test : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Has_Tab (Test : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (Test);
+      Tab : constant Character := Ada.Characters.Latin_1.HT;
+   begin
+      Assert (not Has_Tab ("  UPPER     FL 245"), "spaces only");
+      Assert (Has_Tab (Tab & "UPPER FL 245"), "tab at the start");
+      Assert (Has_Tab ("UPPER" & Tab & "FL 245"), "tab in the middle");
+      Assert (not Has_Tab (""), "empty text");
+   end Test_Has_Tab;
+
+   --  Removes the comment and the spaces around the rest of a line.
+   procedure Test_Content_Of
+     (Test : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Content_Of
+     (Test : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (Test);
+   begin
+      Assert
+        (Content_Of ("  UPPER     FL 245   # top") = "UPPER     FL 245",
+         "statement with comment");
+      Assert (Content_Of ("  LOWER     SFC") = "LOWER     SFC", "no comment");
+      Assert (Content_Of ("END") = "END", "nothing to remove");
+      Assert
+        (Content_Of ("# Aerodrome of western region.") = "",
+         "comment only");
+      Assert (Content_Of ("   ") = "", "spaces only");
+      Assert (Content_Of ("") = "", "empty line");
+   end Test_Content_Of;
+
+   --  Splits a statement into its keyword and its value.
+   procedure Test_Keyword_And_Value
+     (Test : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Keyword_And_Value
+     (Test : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (Test);
+      Circle : constant String :=
+        "LATERAL   CIRCLE RADIUS 10 NM CENTRED ON 600000N 0170000E";
+   begin
+      Assert (Keyword_Of ("UPPER     FL 245") = "UPPER", "keyword");
+      Assert (Value_Of ("UPPER     FL 245") = "FL 245", "value");
+      Assert (Keyword_Of ("AIRSPACE CTR-W") = "AIRSPACE", "one space");
+      Assert (Value_Of ("AIRSPACE CTR-W") = "CTR-W", "value after one space");
+      Assert (Keyword_Of ("END") = "END", "keyword without value");
+      Assert (Value_Of ("END") = "", "no value");
+      Assert (Keyword_Of (Circle) = "LATERAL", "keyword of long statement");
+      Assert
+        (Value_Of (Circle)
+         = "CIRCLE RADIUS 10 NM CENTRED ON 600000N 0170000E",
+         "value with spaces inside");
+   end Test_Keyword_And_Value;
+
    --  Fails the test unless the text is read as the expected number.
    procedure Assert_Number (Text : String; Expected_Value : Natural);
 
@@ -175,6 +234,10 @@ package body Aip_To_Json.Text_Utilities.Tests is
       Register_Routine (Test, Test_Ends_With'Access, "ends with");
       Register_Routine
         (Test, Test_Is_Valid_Identifier'Access, "is valid identifier");
+      Register_Routine (Test, Test_Has_Tab'Access, "has tab");
+      Register_Routine (Test, Test_Content_Of'Access, "content of a line");
+      Register_Routine
+        (Test, Test_Keyword_And_Value'Access, "keyword and value");
       Register_Routine (Test, Test_Whole_Number'Access, "whole number");
       Register_Routine
         (Test, Test_Whole_Number_Errors'Access, "whole number errors");

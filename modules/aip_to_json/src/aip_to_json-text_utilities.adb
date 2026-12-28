@@ -12,6 +12,40 @@ package body Aip_To_Json.Text_Utilities is
    --                                   10-digit number fits
    Max_Significant_Digits : constant := Natural'Width - 2;
 
+   Comment_Marker : constant String := "#";
+   Space          : constant String := " ";
+
+   function Content_Of (Line : String) return String is
+      Comment_First      : constant Natural :=
+        Ada.Strings.Fixed.Index (Line, Comment_Marker);
+      Last_Before_Comment : constant Natural :=
+        (if Comment_First = 0 then Line'Last else Comment_First - 1);
+   begin
+      return
+        Ada.Strings.Fixed.Trim
+          (Line (Line'First .. Last_Before_Comment), Ada.Strings.Both);
+   end Content_Of;
+
+   function Keyword_Of (Statement : String) return String is
+      First_Space  : constant Natural :=
+        Ada.Strings.Fixed.Index (Statement, Space);
+      Keyword_Last : constant Natural :=
+        (if First_Space = 0 then Statement'Last else First_Space - 1);
+   begin
+      return Statement (Statement'First .. Keyword_Last);
+   end Keyword_Of;
+
+   function Value_Of (Statement : String) return String is
+      First_Space : constant Natural :=
+        Ada.Strings.Fixed.Index (Statement, Space);
+   begin
+      return
+        (if First_Space = 0 then ""
+         else
+           Ada.Strings.Fixed.Trim
+             (Statement (First_Space .. Statement'Last), Ada.Strings.Left));
+   end Value_Of;
+
    function Parse_Whole_Number
      (Text : String) return Whole_Number_Result_Type
    is

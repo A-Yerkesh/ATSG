@@ -8,6 +8,12 @@ significant points and airspace volumes.
 - One statement per line: keyword, then value. Keywords are upper case.
 - `#` starts a comment that runs to the end of the line. Blank lines are
   ignored.
+- A line has at most 200 characters, comment included. A file has at most
+  10 000 lines.
+- Any number of spaces may come before the keyword and after the value.
+  Keyword and value are separated by one or more spaces.
+- Tabs are not allowed anywhere.
+- Lines may end as on Linux (LF) or as on Windows (CR LF).
 - Each block starts with `AERODROME`, `POINT` or `AIRSPACE` followed by a
   name, and ends with `END`.
 - Statements inside a block appear in the fixed order shown below. Every

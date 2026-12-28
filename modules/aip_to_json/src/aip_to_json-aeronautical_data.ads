@@ -3,6 +3,7 @@
 
 with Ada.Strings.Bounded;
 with Aip_To_Json.Coordinates;
+with Aip_To_Json.Enumeration_Texts;
 with Aip_To_Json.Lateral_Limits;
 with Aip_To_Json.Text_Utilities;
 with Aip_To_Json.Vertical_Limits;
@@ -73,5 +74,37 @@ package Aip_To_Json.Aeronautical_Data is
       Airspace_Volumes :
         Airspace_Volumes_Array_Type (1 .. Airspace_Volume_Count);
    end record;
+
+   --  How an airspace kind is written in AIP text, e.g. "CTA".
+   function Airspace_Kind_Text (Kind : Airspace_Kind_Type) return String is
+     (case Kind is
+        when CTR => "CTR",
+        when TMA => "TMA",
+        when CTA => "CTA");
+
+   --  How an airspace class is written in AIP text, e.g. "C".
+   function Airspace_Class_Text (Class : Airspace_Class_Type) return String is
+     (case Class is
+        when Class_A => "A",
+        when Class_B => "B",
+        when Class_C => "C",
+        when Class_D => "D",
+        when Class_E => "E",
+        when Class_F => "F",
+        when Class_G => "G");
+
+   --  How a control unit is written in AIP text, e.g. "ACC".
+   function Control_Unit_Text (Unit : Control_Unit_Type) return String is
+     (case Unit is
+        when TWR => "TWR",
+        when APP => "APP",
+        when ACC => "ACC");
+
+   package Airspace_Kind_Texts is
+     new Enumeration_Texts (Airspace_Kind_Type, Airspace_Kind_Text);
+   package Airspace_Class_Texts is
+     new Enumeration_Texts (Airspace_Class_Type, Airspace_Class_Text);
+   package Control_Unit_Texts is
+     new Enumeration_Texts (Control_Unit_Type, Control_Unit_Text);
 
 end Aip_To_Json.Aeronautical_Data;

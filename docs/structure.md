@@ -71,7 +71,10 @@ ATSG/
   - the package `<Module>.Tests` collects the tests of all packages of the
     module, and `<Module>.Tests.Main` runs them;
   - the executable exits with code 0 if all tests pass, and with a non-zero
-    code otherwise.
+    code otherwise;
+  - the executable runs in the module's folder. Tests that need an input
+    file write its text from the test code into `obj/tests/`, which is
+    build output, and read it from there.
 - JavaScript: the tests of `name.js` are in `name.test.js`, run with Node's
   built-in test runner (`node --test`).
 - `run_tests.sh` at the root builds and runs the tests of every module in

@@ -23,7 +23,7 @@ run_module_tests() {
       && alr -n exec -- gprbuild -q -P "${module}_tests.gpr") || return 1
 
    echo "== $module: running tests"
-   "$module_dir/bin/${module}_tests"
+   (cd "$module_dir" && "./bin/${module}_tests")
 }
 
 for module_dir in "$root_dir"/modules/*/; do

@@ -177,6 +177,24 @@ is (case Error is
 ```
 - Exceptions are not used to signal failures. Reading the wrong component
   is a programming error, not a normal case.
+- A library routine that reports failure by raising an exception, e.g.
+  `Ada.Text_IO.Open` for a missing file, is called only inside a small
+  wrapper. The wrapper handles the named exceptions of that one call right
+  there and returns a result in the usual pattern, so no library exception
+  travels further. It never handles `others`: that would also hide
+  programming errors.
+
+```ada
+function Open_For_Reading
+  (File : in out Ada.Text_IO.File_Type; Name : String) return Boolean is
+begin
+   Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Name);
+   return True;
+exception
+   when Ada.Text_IO.Name_Error | Ada.Text_IO.Use_Error =>
+      return False;
+end Open_For_Reading;
+```
 - The discriminant has no default, so no result exists without an explicit
   success or failure.
 - A function that chooses between several results has a single `return` of

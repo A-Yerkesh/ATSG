@@ -2,6 +2,7 @@
 --  read the pseudo-AIP airspace description.
 
 with Ada.Characters.Handling;
+with Ada.Characters.Latin_1;
 
 package Aip_To_Json.Text_Utilities with Preelaborate is
 
@@ -40,6 +41,21 @@ package Aip_To_Json.Text_Utilities with Preelaborate is
      (Text'Length > 0
       and then
         (for all Symbol of Text => Symbol in 'A' .. 'Z' | '0' .. '9' | '-'));
+
+   --  True if the text contains a tab character.
+   function Has_Tab (Text : String) return Boolean is
+     (for some Symbol of Text => Symbol = Ada.Characters.Latin_1.HT);
+
+   --  A line without its comment and without the spaces around the rest,
+   --  e.g. "  UPPER     FL 245   # top" gives "UPPER     FL 245".
+   function Content_Of (Line : String) return String;
+
+   --  The keyword of a statement, e.g. "UPPER" of "UPPER     FL 245".
+   function Keyword_Of (Statement : String) return String;
+
+   --  The value of a statement after its keyword and the spaces that follow
+   --  it, e.g. "FL 245" of "UPPER     FL 245", or "" of "END".
+   function Value_Of (Statement : String) return String;
 
    --  Whole number written in decimal digits, with any number of leading
    --  zeros, e.g. "095" gives 95, or the reason why the text is not one.
