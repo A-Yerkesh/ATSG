@@ -12,6 +12,7 @@ ATSG/
   docs/                       agreed conventions, formats and this structure
   data/                       input data shared by modules
     airspace.txt              airspace description (pseudo-AIP)
+    airspace.json             generated from airspace.txt, not committed
   toolchain/                  crate atsg_toolchain: versions and build switches
     alire.toml                exact versions of toolchain and libraries
     build_switches.gpr        compiler and binder switches shared by all Ada modules
@@ -25,7 +26,6 @@ ATSG/
   hmi/                        air situation display (HTML, JavaScript)
     index.html
     *.js, *.test.js
-    airspace.json             generated, not committed
 ```
 
 ## Ada modules
@@ -88,4 +88,4 @@ ATSG/
 ## Generated files
 
 Build output (`obj/`, `bin/`, `alire/` except `alire/alire.lock`, `config/`)
-and generated data (`hmi/airspace.json`) are not committed.
+and generated data (`data/airspace.json`) are not committed.

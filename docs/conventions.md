@@ -64,6 +64,8 @@ Example:
 
 - Airspace is described in the pseudo-AIP format defined in
   `docs/airspace_format.md`. It is the single source of airspace data.
+- `aip_to_json` converts it to the JSON format defined in
+  `docs/json_format.md`, which the air situation display reads.
 
 ## Model simplifications
 

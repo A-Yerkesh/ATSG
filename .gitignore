@@ -6,4 +6,5 @@ bin/
 config/
 
 # Generated data.
-/hmi/airspace.json
+/data/airspace.json
+/data/airspace.json.tmp
