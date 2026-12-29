@@ -1,5 +1,6 @@
 with Aip_To_Json.Aeronautical_Data.Tests;
 with Aip_To_Json.Coordinates.Tests;
+with Aip_To_Json.Error_Messages.Tests;
 with Aip_To_Json.Json_Utilities.Tests;
 with Aip_To_Json.Json_Writer.Tests;
 with Aip_To_Json.Lateral_Limits.Tests;
@@ -25,6 +26,8 @@ package body Aip_To_Json.Tests is
      Aip_To_Json.Json_Utilities.Tests.Test_Case_Type;
    Json_Writer_Tests       : aliased
      Aip_To_Json.Json_Writer.Tests.Test_Case_Type;
+   Error_Messages_Tests    : aliased
+     Aip_To_Json.Error_Messages.Tests.Test_Case_Type;
    All_Tests_Suite         : aliased AUnit.Test_Suites.Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -45,6 +48,8 @@ package body Aip_To_Json.Tests is
         (All_Tests_Suite'Access, Json_Utilities_Tests'Access);
       AUnit.Test_Suites.Add_Test
         (All_Tests_Suite'Access, Json_Writer_Tests'Access);
+      AUnit.Test_Suites.Add_Test
+        (All_Tests_Suite'Access, Error_Messages_Tests'Access);
       return All_Tests_Suite'Access;
    end Suite;
 

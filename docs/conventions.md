@@ -67,6 +67,17 @@ Example:
 - `aip_to_json` converts it to the JSON format defined in
   `docs/json_format.md`, which the air situation display reads.
 
+## Executables
+
+- Exit code 0: success. Exit code 1: the program reported a problem with
+  its input, output or command line. Exit code 2: internal error, a bug.
+- Problems are reported on standard error, one line each, as
+  `<file>:<line>: <message>`, or `<file>: <message>` when no line applies,
+  so that editors can jump to the line.
+- The main procedure has one last-resort exception handler for `others`.
+  It reports an internal error and sets exit code 2. This is the only
+  place where `others` is handled.
+
 ## Model simplifications
 
 All pieces that model the physical world share these simplifications:

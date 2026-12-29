@@ -40,13 +40,18 @@ package Aip_To_Json.Reader is
       Too_Many_Airspace_Volumes,
       Unexpected_Error);
 
+   --  Errors about the whole file, which have no line.
+   subtype Whole_File_Error_Kind_Type is Reader_Error_Kind_Type
+     with Static_Predicate =>
+       Whole_File_Error_Kind_Type in Cannot_Open_File | Cannot_Close_File;
+
    --  The first error in a file, e.g. Invalid_Position on line 12, with no
    --  line for an error about the whole file.
    type Reader_Error_Type
      (Kind : Reader_Error_Kind_Type := Unexpected_Error)
    is record
       case Kind is
-         when Cannot_Open_File | Cannot_Close_File =>
+         when Whole_File_Error_Kind_Type =>
             null;
          when others =>
             Line_Number : Line_Number_Type;
