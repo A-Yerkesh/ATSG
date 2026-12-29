@@ -2,6 +2,7 @@ with Ada.Characters.Latin_1;
 with Ada.Strings;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with Aip_To_Json.Text_Utilities;
 
 package body Aip_To_Json.Json_Utilities is
 
@@ -70,6 +71,6 @@ package body Aip_To_Json.Json_Utilities is
    end Json_Decimal;
 
    function Json_Whole_Number (Value : Natural) return String is
-     (Ada.Strings.Fixed.Trim (Natural'Image (Value), Ada.Strings.Left));
+     (Text_Utilities.Whole_Number_Text (Value));
 
 end Aip_To_Json.Json_Utilities;

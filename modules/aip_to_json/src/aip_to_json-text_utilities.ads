@@ -3,6 +3,8 @@
 
 with Ada.Characters.Handling;
 with Ada.Characters.Latin_1;
+with Ada.Strings;
+with Ada.Strings.Fixed;
 
 package Aip_To_Json.Text_Utilities with Preelaborate is
 
@@ -61,5 +63,10 @@ package Aip_To_Json.Text_Utilities with Preelaborate is
    --  zeros, e.g. "095" gives 95, or the reason why the text is not one.
    function Parse_Whole_Number
      (Text : String) return Whole_Number_Result_Type;
+
+   --  A whole number in decimal digits, without leading zeros or spaces,
+   --  e.g. "95" for 95.
+   function Whole_Number_Text (Value : Natural) return String is
+     (Ada.Strings.Fixed.Trim (Natural'Image (Value), Ada.Strings.Left));
 
 end Aip_To_Json.Text_Utilities;

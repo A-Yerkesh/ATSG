@@ -1,5 +1,3 @@
-with Ada.Strings;
-with Ada.Strings.Fixed;
 with Ada.Strings.Maps;
 
 package body Aip_To_Json.Text_Utilities is

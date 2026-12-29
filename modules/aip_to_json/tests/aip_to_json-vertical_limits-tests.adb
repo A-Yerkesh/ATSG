@@ -216,6 +216,58 @@ package body Aip_To_Json.Vertical_Limits.Tests is
          "surface at 3000 ft was not rejected");
    end Test_Predicate;
 
+   --  Fails the test unless the text is read and written back as the
+   --  expected text, which is read as the same limit again.
+   procedure Assert_Text
+     (Text          : String;
+      Expected_Text : String);
+
+   procedure Assert_Text
+     (Text          : String;
+      Expected_Text : String)
+   is
+      Boundary : constant Vertical_Limit_Result_Type :=
+        Parse_Vertical_Limit (Text);
+   begin
+      if Boundary.Parsed_Successfully then
+         declare
+            Written   : constant String := Limit_Text (Boundary.Limit);
+            Read_Back : constant Vertical_Limit_Result_Type :=
+              Parse_Vertical_Limit (Written);
+         begin
+            Assert
+              (Written = Expected_Text,
+               "wrong text for " & Text & ": got " & Written);
+            Assert
+              (Read_Back.Parsed_Successfully
+               and then Read_Back.Limit = Boundary.Limit,
+               "text " & Written & " is not read as the same limit");
+         end;
+      else
+         Assert (False, "could not read " & Text);
+      end if;
+   end Assert_Text;
+
+   --  Writes every form of limit as AIP text, in one form for each, so that
+   --  it is read back as the same limit.
+   procedure Test_Limit_Text
+     (Test : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Limit_Text
+     (Test : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (Test);
+   begin
+      Assert_Text ("SFC", "SFC");
+      Assert_Text ("UNL", "UNL");
+      Assert_Text ("FL 245", "FL 245");
+      Assert_Text ("FL 095", "FL 95");
+      Assert_Text ("FL 000", "FL 0");
+      Assert_Text ("2500 FT AMSL", "2500 FT AMSL");
+      Assert_Text ("02500 FT AMSL", "2500 FT AMSL");
+      Assert_Text ("66000 FT AMSL", "66000 FT AMSL");
+   end Test_Limit_Text;
+
    overriding procedure Register_Tests (Test : in out Test_Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -230,6 +282,7 @@ package body Aip_To_Json.Vertical_Limits.Tests is
         (Test, Test_Altitude_Out_Of_Range'Access, "altitude out of range");
       Register_Routine (Test, Test_Is_Below'Access, "is below");
       Register_Routine (Test, Test_Predicate'Access, "predicate");
+      Register_Routine (Test, Test_Limit_Text'Access, "limit text");
    end Register_Tests;
 
    overriding function Name

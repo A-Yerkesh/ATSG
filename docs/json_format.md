@@ -58,7 +58,8 @@ The texts of the limits are written in one form: `SFC`, `<n> FT AMSL`,
 ## Layout
 
 Each aerodrome and each airspace volume is on its own line, indented by
-two spaces, so that the file can be read and compared line by line.
+four spaces inside its array, so that the file can be read and compared
+line by line.
 
 ## Writing
 

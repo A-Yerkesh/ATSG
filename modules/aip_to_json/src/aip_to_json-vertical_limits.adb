@@ -112,4 +112,20 @@ package body Aip_To_Json.Vertical_Limits is
            (Parsed_Successfully => False, Error => Unexpected_Error));
    end Parse_Vertical_Limit;
 
+   function Limit_Text (Limit : Vertical_Limit_Type) return String is
+      Altitude_Ft : constant Natural := Natural (Limit.Altitude_Ft);
+   begin
+      return
+        (case Limit.Reference is
+           when Surface      => Surface_Text,
+           when Unlimited    => Unlimited_Text,
+           when Feet_Amsl    =>
+             Text_Utilities.Whole_Number_Text (Altitude_Ft)
+             & Feet_Amsl_Suffix,
+           when Flight_Level =>
+             Flight_Level_Prefix
+             & Text_Utilities.Whole_Number_Text
+                 (Altitude_Ft / Feet_Per_Flight_Level));
+   end Limit_Text;
+
 end Aip_To_Json.Vertical_Limits;

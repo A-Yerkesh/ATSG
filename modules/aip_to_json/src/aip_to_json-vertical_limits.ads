@@ -53,6 +53,10 @@ package Aip_To_Json.Vertical_Limits with Preelaborate is
    function Parse_Vertical_Limit
      (Text : String) return Vertical_Limit_Result_Type;
 
+   --  How a limit is written in AIP text, always in the same form, e.g.
+   --  "FL 95" for flight level 95, also when it was read as "FL 095".
+   function Limit_Text (Limit : Vertical_Limit_Type) return String;
+
    --  True if the first limit is lower than the second, e.g. 2500 FT AMSL
    --  is below FL 95.
    function Is_Below (Lower, Upper : Vertical_Limit_Type) return Boolean is

@@ -205,6 +205,11 @@ package body Aip_To_Json.Text_Utilities.Tests is
       Assert_Number ("0", 0);
       Assert_Number ("000", 0);
       Assert_Number ("999999999", 999_999_999);
+      Assert (Whole_Number_Text (95) = "95", "number as text");
+      Assert (Whole_Number_Text (0) = "0", "zero as text");
+      Assert
+        (Whole_Number_Text (999_999_999) = "999999999",
+         "largest number as text");
    end Test_Whole_Number;
 
    --  Rejects texts that are empty or not made of digits, and numbers with
