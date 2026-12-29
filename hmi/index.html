@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Page of the air situation display. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ATSG air situation display</title>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #1f1c19;
+        color: #d0c4b2;
+        font: 12px/1.5 monospace;
+      }
+
+      #map {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        cursor: crosshair;
+        touch-action: none;
+      }
+
+      #readout {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        margin: 0;
+        padding: 8px 12px;
+        background: #2a2622;
+        border: 1px solid #4a433b;
+        pointer-events: none;
+      }
+
+      #error {
+        position: fixed;
+        top: 40%;
+        width: 100%;
+        margin: 0;
+        text-align: center;
+        font-size: 14px;
+        color: #e0785a;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="map"></canvas>
+    <pre id="readout" hidden></pre>
+    <p id="error" role="alert" hidden></p>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

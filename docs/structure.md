@@ -38,6 +38,18 @@ ATSG/
 - Code shared by several modules becomes a library crate of its own, used
   through a path pin in `alire.toml`.
 
+## Air situation display
+
+A browser does not let a page opened directly from disk read
+`data/airspace.json`, so the display is opened through a local web server,
+started in the root folder:
+
+```
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+The display is then at `http://127.0.0.1:8000/hmi/`.
+
 ## Toolchain and versions
 
 - All Ada modules build with identical versions of the compiler, the build

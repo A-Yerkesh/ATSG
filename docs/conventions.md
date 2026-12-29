@@ -78,6 +78,19 @@ Example:
   It reports an internal error and sets exit code 2. This is the only
   place where `others` is handled.
 
+## JavaScript
+
+- Plain JavaScript modules, without dependencies or a build step.
+- Names are camel case and carry their unit, e.g. `latitudeDeg`,
+  `radiusNm`. Names of constants are upper snake case, e.g.
+  `NM_PER_DEGREE`. File names are lower snake case.
+- An operation that can fail returns `{ succeeded: true, value }` or
+  `{ succeeded: false, error }`, where `error` is a text for people. A
+  library routine that reports failure by an exception is called only inside
+  a small wrapper that returns such a result.
+- Comments follow the same rules as in Ada; the comment on a function is
+  directly above it.
+
 ## Model simplifications
 
 All pieces that model the physical world share these simplifications:
