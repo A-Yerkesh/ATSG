@@ -98,3 +98,53 @@ END
 AERODROME APTE
   POSITION  600000N 0330000E
 END
+
+# Exit point of western terminal area on northern route.
+POINT ARNIK
+  POSITION  602000N 0183400E
+END
+
+# En-route point of western flight information region on northern route.
+POINT BELOS
+  POSITION  602000N 0214500E
+END
+
+# Coordination point between WEST and EAST on northern route.
+POINT CORDA
+  POSITION  602000N 0250000E
+END
+
+# En-route point of eastern flight information region on northern route.
+POINT DUNIR
+  POSITION  602000N 0281500E
+END
+
+# Entry point of eastern terminal area on northern route.
+POINT ELKOS
+  POSITION  602000N 0312600E
+END
+
+# Exit point of eastern terminal area on southern route.
+POINT FASIN
+  POSITION  594000N 0312600E
+END
+
+# En-route point of eastern flight information region on southern route.
+POINT GORVA
+  POSITION  594000N 0281500E
+END
+
+# Coordination point between EAST and WEST on southern route.
+POINT HALDO
+  POSITION  594000N 0250000E
+END
+
+# En-route point of western flight information region on southern route.
+POINT IRVEN
+  POSITION  594000N 0214500E
+END
+
+# Entry point of western terminal area on southern route.
+POINT JUNOS
+  POSITION  594000N 0183400E
+END
