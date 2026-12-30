@@ -23,14 +23,19 @@ package body Aip_To_Json.Json_Writer.Tests is
       return Coordinates.Position_Type
    is ((Latitude_Deg => Latitude_Deg, Longitude_Deg => Longitude_Deg));
 
-   --  One aerodrome, a circle and a polygon with a negative longitude.
+   --  One aerodrome, a circle, a polygon with a negative longitude, and two
+   --  significant points.
    Sample_Data : constant Aeronautical_Data.Aeronautical_Data_Type :=
-     (Aerodrome_Count       => 1,
-      Airspace_Volume_Count => 2,
-      Aerodromes            =>
+     (Aerodrome_Count         => 1,
+      Airspace_Volume_Count   => 2,
+      Significant_Point_Count => 2,
+      Aerodromes              =>
         [(Name               => Name_Of ("APTW"),
           Reference_Position => Position_Of (60.0, 17.0))],
-      Airspace_Volumes      =>
+      Significant_Points      =>
+        [(Name => Name_Of ("BELOS"), Position => Position_Of (60.5, 21.75)),
+         (Name => Name_Of ("CORDA"), Position => Position_Of (60.5, 25.0))],
+      Airspace_Volumes        =>
         [(Name          => Name_Of ("CTR-W"),
           Kind          => Aeronautical_Data.CTR,
           Class         => Aeronautical_Data.Class_D,
@@ -63,12 +68,14 @@ package body Aip_To_Json.Json_Writer.Tests is
             (Reference   => Vertical_Limits.Flight_Level,
              Altitude_Ft => 9_500))]);
 
-   --  No aerodromes and no airspace volumes.
+   --  No aerodromes, no airspace volumes and no significant points.
    Empty_Data : constant Aeronautical_Data.Aeronautical_Data_Type :=
-     (Aerodrome_Count       => 0,
-      Airspace_Volume_Count => 0,
-      Aerodromes            => [],
-      Airspace_Volumes      => []);
+     (Aerodrome_Count         => 0,
+      Airspace_Volume_Count   => 0,
+      Significant_Point_Count => 0,
+      Aerodromes              => [],
+      Airspace_Volumes        => [],
+      Significant_Points      => []);
 
    --  Fails the test unless the line of the document is the expected one.
    procedure Assert_Line
@@ -113,7 +120,7 @@ package body Aip_To_Json.Json_Writer.Tests is
       return Matches;
    end File_Matches;
 
-   --  Counts 6 lines around the objects, and one line for each object.
+   --  Counts 8 lines around the objects, and one line for each object.
    procedure Test_Line_Count
      (Test : in out AUnit.Test_Cases.Test_Case'Class);
 
@@ -122,8 +129,8 @@ package body Aip_To_Json.Json_Writer.Tests is
    is
       pragma Unreferenced (Test);
    begin
-      Assert (Line_Count (Empty_Data) = 6, "lines of empty data");
-      Assert (Line_Count (Sample_Data) = 9, "lines of sample data");
+      Assert (Line_Count (Empty_Data) = 8, "lines of empty data");
+      Assert (Line_Count (Sample_Data) = 13, "lines of sample data");
    end Test_Line_Count;
 
    --  Writes empty arrays when there are no objects.
@@ -139,12 +146,15 @@ package body Aip_To_Json.Json_Writer.Tests is
       Assert_Line (Empty_Data, 2, "  ""aerodromes"": [");
       Assert_Line (Empty_Data, 3, "  ],");
       Assert_Line (Empty_Data, 4, "  ""airspace_volumes"": [");
-      Assert_Line (Empty_Data, 5, "  ]");
-      Assert_Line (Empty_Data, 6, "}");
+      Assert_Line (Empty_Data, 5, "  ],");
+      Assert_Line (Empty_Data, 6, "  ""significant_points"": [");
+      Assert_Line (Empty_Data, 7, "  ]");
+      Assert_Line (Empty_Data, 8, "}");
    end Test_Empty_Lines;
 
-   --  Writes an aerodrome, a circle and a polygon, each on its own line,
-   --  with a comma after every object but the last of its array.
+   --  Writes an aerodrome, a circle, a polygon and two significant points,
+   --  each on its own line, with a comma after every object but the last of
+   --  its array.
    procedure Test_Sample_Lines
      (Test : in out AUnit.Test_Cases.Test_Case'Class);
 
@@ -180,8 +190,18 @@ package body Aip_To_Json.Json_Writer.Tests is
          & "{""latitude_deg"": 59.500000, ""longitude_deg"": -1.250000}],"
          & " ""upper_flight_level"": 660.00, ""upper_text"": ""UNL"","
          & " ""lower_flight_level"": 95.00, ""lower_text"": ""FL 95""}");
-      Assert_Line (Sample_Data, 8, "  ]");
-      Assert_Line (Sample_Data, 9, "}");
+      Assert_Line (Sample_Data, 8, "  ],");
+      Assert_Line (Sample_Data, 9, "  ""significant_points"": [");
+      Assert_Line
+        (Sample_Data, 10,
+         "    {""name"": ""BELOS"", ""latitude_deg"": 60.500000,"
+         & " ""longitude_deg"": 21.750000},");
+      Assert_Line
+        (Sample_Data, 11,
+         "    {""name"": ""CORDA"", ""latitude_deg"": 60.500000,"
+         & " ""longitude_deg"": 25.000000}");
+      Assert_Line (Sample_Data, 12, "  ]");
+      Assert_Line (Sample_Data, 13, "}");
    end Test_Sample_Lines;
 
    --  Writes every line to the file and leaves no temporary file.

@@ -41,6 +41,9 @@ function validDocument() {
         lower_text: "FL 95",
       },
     ],
+    significant_points: [
+      { name: "CORDA", latitude_deg: 60.5, longitude_deg: 25 },
+    ],
   };
 }
 
@@ -54,9 +57,12 @@ test("a valid document is read", () => {
   const result = readAirspace(JSON.stringify(validDocument()));
   assert.equal(result.succeeded, true);
 
-  const { aerodromes, volumes } = result.value;
+  const { aerodromes, volumes, significantPoints } = result.value;
   assert.deepEqual(aerodromes, [
     { name: "APTW", position: { latitudeDeg: 60, longitudeDeg: 17 } },
+  ]);
+  assert.deepEqual(significantPoints, [
+    { name: "CORDA", position: { latitudeDeg: 60.5, longitudeDeg: 25 } },
   ]);
   assert.deepEqual(volumes[0], {
     name: "CTR-W",
@@ -79,10 +85,12 @@ test("a valid document is read", () => {
 });
 
 test("empty lists are valid", () => {
-  const result = readAirspace('{"aerodromes": [], "airspace_volumes": []}');
+  const result = readAirspace(
+    '{"aerodromes": [], "airspace_volumes": [], "significant_points": []}',
+  );
   assert.deepEqual(result, {
     succeeded: true,
-    value: { aerodromes: [], volumes: [] },
+    value: { aerodromes: [], volumes: [], significantPoints: [] },
   });
 });
 
@@ -96,6 +104,19 @@ test("missing lists are rejected", () => {
   assertRejected([], /not an object/);
   assertRejected({ airspace_volumes: [] }, /no list of aerodromes/);
   assertRejected({ aerodromes: [] }, /no list of airspace volumes/);
+  assertRejected(
+    { aerodromes: [], airspace_volumes: [] },
+    /no list of significant points/,
+  );
+});
+
+test("a significant point with an invalid name or position is rejected", () => {
+  const document = validDocument();
+  document.significant_points[0].longitude_deg = 180.5;
+  assertRejected(document, /significant point CORDA: invalid position/);
+
+  document.significant_points[0].name = "corda";
+  assertRejected(document, /significant point number 1: invalid name/);
 });
 
 test("an aerodrome that is null or has an invalid position is rejected", () => {
@@ -139,4 +160,10 @@ test("a repeated name is rejected", () => {
   const document = validDocument();
   document.aerodromes[0].name = "CTR-W";
   assertRejected(document, /name CTR-W is not unique/);
+});
+
+test("a significant point with the name of an aerodrome is rejected", () => {
+  const document = validDocument();
+  document.significant_points[0].name = "APTW";
+  assertRejected(document, /name APTW is not unique/);
 });

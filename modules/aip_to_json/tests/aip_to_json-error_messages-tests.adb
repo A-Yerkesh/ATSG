@@ -67,6 +67,12 @@ package body Aip_To_Json.Error_Messages.Tests is
          "a.txt:31: more than 10 aerodromes");
       Assert_Message
         (Reader_Message
+           ("a.txt",
+            (Kind        => Reader.Too_Many_Significant_Points,
+             Line_Number => 31)),
+         "a.txt:31: more than 10 significant points");
+      Assert_Message
+        (Reader_Message
            ("a.txt", (Kind => Reader.Invalid_Name, Line_Number => 1)),
          "a.txt:1: invalid name, use 1 to 24 of A to Z, 0 to 9 and -");
    end Test_Limits_In_Messages;

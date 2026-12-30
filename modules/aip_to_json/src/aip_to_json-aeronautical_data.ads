@@ -1,5 +1,5 @@
---  Aerodromes and airspace volumes defined by a pseudo-AIP airspace
---  description, as read from one file.
+--  Aerodromes, airspace volumes and significant points defined by a
+--  pseudo-AIP airspace description, as read from one file.
 
 with Ada.Strings.Bounded;
 with Aip_To_Json.Coordinates;
@@ -10,9 +10,10 @@ with Aip_To_Json.Vertical_Limits;
 
 package Aip_To_Json.Aeronautical_Data is
 
-   Max_Name_Length            : constant := 24;
-   Max_Aerodromes_Count       : constant := 10;
-   Max_Airspace_Volumes_Count : constant := 100;
+   Max_Name_Length              : constant := 24;
+   Max_Aerodromes_Count         : constant := 10;
+   Max_Airspace_Volumes_Count   : constant := 100;
+   Max_Significant_Points_Count : constant := 10;
 
    package Names is new Ada.Strings.Bounded.Generic_Bounded_Length
      (Max => Max_Name_Length);
@@ -51,6 +52,13 @@ package Aip_To_Json.Aeronautical_Data is
        Vertical_Limits.Is_Below
          (Airspace_Volume_Type.Lower_Limit, Airspace_Volume_Type.Upper_Limit);
 
+   --  A named position that routes pass through, e.g. CORDA at
+   --  602000N 0250000E.
+   type Significant_Point_Type is record
+      Name     : Name_Type;
+      Position : Coordinates.Position_Type;
+   end record;
+
    type Aerodrome_Count_Type is range 0 .. Max_Aerodromes_Count;
    subtype Aerodrome_Index_Type is Aerodrome_Count_Type
      range 1 .. Max_Aerodromes_Count;
@@ -65,14 +73,25 @@ package Aip_To_Json.Aeronautical_Data is
    type Airspace_Volumes_Array_Type is
      array (Airspace_Volume_Index_Type range <>) of Airspace_Volume_Type;
 
-   --  All aerodromes and airspace volumes of one file.
+   type Significant_Point_Count_Type is
+     range 0 .. Max_Significant_Points_Count;
+   subtype Significant_Point_Index_Type is Significant_Point_Count_Type
+     range 1 .. Max_Significant_Points_Count;
+
+   type Significant_Points_Array_Type is
+     array (Significant_Point_Index_Type range <>) of Significant_Point_Type;
+
+   --  All aerodromes, airspace volumes and significant points of one file.
    type Aeronautical_Data_Type
-     (Aerodrome_Count       : Aerodrome_Count_Type;
-      Airspace_Volume_Count : Airspace_Volume_Count_Type)
+     (Aerodrome_Count         : Aerodrome_Count_Type;
+      Airspace_Volume_Count   : Airspace_Volume_Count_Type;
+      Significant_Point_Count : Significant_Point_Count_Type)
    is record
-      Aerodromes       : Aerodromes_Array_Type (1 .. Aerodrome_Count);
-      Airspace_Volumes :
+      Aerodromes         : Aerodromes_Array_Type (1 .. Aerodrome_Count);
+      Airspace_Volumes   :
         Airspace_Volumes_Array_Type (1 .. Airspace_Volume_Count);
+      Significant_Points :
+        Significant_Points_Array_Type (1 .. Significant_Point_Count);
    end record;
 
    --  How an airspace kind is written in AIP text, e.g. "CTA".

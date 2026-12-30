@@ -1,5 +1,5 @@
---  Writing aerodromes and airspace volumes as JSON for the air situation
---  display.
+--  Writing aerodromes, airspace volumes and significant points as JSON for
+--  the air situation display.
 
 with Aip_To_Json.Aeronautical_Data;
 
@@ -20,21 +20,23 @@ package Aip_To_Json.Json_Writer is
       end case;
    end record;
 
-   --  Number of lines of the JSON document of the aerodromes and airspace
-   --  volumes: 6, and one more for each aerodrome and each volume.
+   --  Number of lines of the JSON document of the aerodromes, airspace
+   --  volumes and significant points: 8, and one more for each aerodrome,
+   --  each volume and each point.
    function Line_Count
      (Data : Aeronautical_Data.Aeronautical_Data_Type) return Positive;
 
-   --  Line number N of the JSON document of the aerodromes and airspace
-   --  volumes, e.g. "{" for line 1, or the first aerodrome for line 3.
+   --  Line number N of the JSON document of the aerodromes, airspace volumes
+   --  and significant points, e.g. "{" for line 1, or the first aerodrome
+   --  for line 3.
    function Json_Line
      (Data   : Aeronautical_Data.Aeronautical_Data_Type;
       Number : Positive) return String
      with Pre => Number <= Line_Count (Data);
 
-   --  Writes the aerodromes and airspace volumes as JSON to the named file,
-   --  e.g. "data/airspace.json", replacing it if it exists, and returns
-   --  whether that succeeded.
+   --  Writes the aerodromes, airspace volumes and significant points as JSON
+   --  to the named file, e.g. "data/airspace.json", replacing it if it
+   --  exists, and returns whether that succeeded.
    function Write
      (Data      : Aeronautical_Data.Aeronautical_Data_Type;
       File_Name : String) return Write_Result_Type;

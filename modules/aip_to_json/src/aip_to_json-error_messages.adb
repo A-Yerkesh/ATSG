@@ -11,60 +11,62 @@ package body Aip_To_Json.Error_Messages is
    function Reader_Error_Text
      (Kind : Reader.Reader_Error_Kind_Type) return String
    is (case Kind is
-         when Reader.Cannot_Open_File          =>
+         when Reader.Cannot_Open_File            =>
            "cannot open the file",
-         when Reader.Cannot_Read_File          =>
+         when Reader.Cannot_Read_File            =>
            "cannot read the file",
-         when Reader.Cannot_Close_File         =>
+         when Reader.Cannot_Close_File           =>
            "cannot close the file",
-         when Reader.Too_Many_Lines            =>
+         when Reader.Too_Many_Lines              =>
            "more than " & Number_Text (Reader.Max_Line_Count) & " lines",
-         when Reader.Line_Too_Long             =>
+         when Reader.Line_Too_Long               =>
            "line longer than " & Number_Text (Reader.Max_Line_Length)
            & " characters",
-         when Reader.Tab_Not_Allowed           =>
+         when Reader.Tab_Not_Allowed             =>
            "tab character, use spaces instead",
-         when Reader.Unknown_Keyword           =>
+         when Reader.Unknown_Keyword             =>
            "unknown keyword",
-         when Reader.Statement_Outside_Block   =>
+         when Reader.Statement_Outside_Block     =>
            "statement outside a block",
-         when Reader.Statement_Out_Of_Order    =>
+         when Reader.Statement_Out_Of_Order      =>
            "statement out of order",
-         when Reader.Missing_Statement         =>
+         when Reader.Missing_Statement           =>
            "statement missing before END",
-         when Reader.Missing_End               =>
+         when Reader.Missing_End                 =>
            "block without END",
-         when Reader.Point_Not_Supported       =>
-           "POINT blocks are not supported yet",
-         when Reader.Invalid_Name              =>
+         when Reader.Invalid_Name                =>
            "invalid name, use 1 to "
            & Number_Text (Aeronautical_Data.Max_Name_Length)
            & " of A to Z, 0 to 9 and -",
-         when Reader.Duplicate_Name            =>
+         when Reader.Duplicate_Name              =>
            "name used before",
-         when Reader.Invalid_Kind              =>
+         when Reader.Invalid_Kind                =>
            "invalid airspace type",
-         when Reader.Invalid_Class             =>
+         when Reader.Invalid_Class               =>
            "invalid airspace class",
-         when Reader.Invalid_Unit              =>
+         when Reader.Invalid_Unit                =>
            "invalid control unit",
-         when Reader.Invalid_Position          =>
+         when Reader.Invalid_Position            =>
            "invalid position",
-         when Reader.Invalid_Lateral_Limit     =>
+         when Reader.Invalid_Lateral_Limit       =>
            "invalid lateral limit",
-         when Reader.Invalid_Vertical_Limit    =>
+         when Reader.Invalid_Vertical_Limit      =>
            "invalid vertical limit",
-         when Reader.Lower_Not_Below_Upper     =>
+         when Reader.Lower_Not_Below_Upper       =>
            "lower limit not below upper limit",
-         when Reader.Too_Many_Aerodromes       =>
+         when Reader.Too_Many_Aerodromes         =>
            "more than "
            & Number_Text (Aeronautical_Data.Max_Aerodromes_Count)
            & " aerodromes",
-         when Reader.Too_Many_Airspace_Volumes =>
+         when Reader.Too_Many_Airspace_Volumes   =>
            "more than "
            & Number_Text (Aeronautical_Data.Max_Airspace_Volumes_Count)
            & " airspace volumes",
-         when Reader.Unexpected_Error          =>
+         when Reader.Too_Many_Significant_Points =>
+           "more than "
+           & Number_Text (Aeronautical_Data.Max_Significant_Points_Count)
+           & " significant points",
+         when Reader.Unexpected_Error            =>
            "unexpected error");
 
    --  What went wrong in writing a JSON file, e.g. "cannot create the

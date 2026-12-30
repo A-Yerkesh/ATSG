@@ -14,16 +14,20 @@ package body Aip_To_Json.Json_Writer is
    Degree_Decimals       : constant := 6;
    Flight_Level_Decimals : constant := 2;
 
-   --  Lines of the document for A aerodromes and V airspace volumes:
-   --    1                 {
-   --    2                   "aerodromes": [
-   --    3 .. A + 2            one aerodrome on each line
-   --    A + 3               ],
-   --    A + 4               "airspace_volumes": [
-   --    A + 5 .. A + V + 4    one airspace volume on each line
-   --    A + V + 5           ]
-   --    A + V + 6         }
-   Lines_Around_Objects : constant := 6;
+   --  Lines of the document for A aerodromes, V airspace volumes and P
+   --  significant points:
+   --    1                         {
+   --    2                           "aerodromes": [
+   --    3 .. A + 2                    one aerodrome on each line
+   --    A + 3                       ],
+   --    A + 4                       "airspace_volumes": [
+   --    A + 5 .. A + V + 4            one airspace volume on each line
+   --    A + V + 5                   ],
+   --    A + V + 6                   "significant_points": [
+   --    A + V + 7 .. A + V + P + 6    one significant point on each line
+   --    A + V + P + 7               ]
+   --    A + V + P + 8             }
+   Lines_Around_Objects : constant := 8;
    First_Aerodrome_Line : constant := 3;
 
    Array_Indent     : constant String := "  ";
@@ -135,6 +139,14 @@ package body Aip_To_Json.Json_Writer is
               (Vertical_Limits.Limit_Text (Volume.Lower_Limit)))
        & "}");
 
+   --  A significant point as a JSON object, e.g. {"name": "CORDA",
+   --  "latitude_deg": 60.333333, "longitude_deg": 25.000000}.
+   function Significant_Point_Json
+     (Point : Aeronautical_Data.Significant_Point_Type) return String
+   is ("{" & Field ("name", Name_Json (Point.Name))
+       & Separator & Position_Fields (Point.Position)
+       & "}");
+
    --  An object as one line of an array, with a comma after it unless it is
    --  the last one.
    function Array_Line (Object : String; Is_Last : Boolean) return String is
@@ -206,6 +218,7 @@ package body Aip_To_Json.Json_Writer is
      (Data : Aeronautical_Data.Aeronautical_Data_Type) return Positive
    is (Natural (Data.Aerodrome_Count)
        + Natural (Data.Airspace_Volume_Count)
+       + Natural (Data.Significant_Point_Count)
        + Lines_Around_Objects);
 
    function Json_Line
@@ -216,12 +229,18 @@ package body Aip_To_Json.Json_Writer is
         Natural (Data.Aerodrome_Count);
       Volume_Count          : constant Natural :=
         Natural (Data.Airspace_Volume_Count);
+      Point_Count           : constant Natural :=
+        Natural (Data.Significant_Point_Count);
       Aerodromes_End_Line   : constant Positive :=
         First_Aerodrome_Line + Aerodrome_Count;
       Volumes_Start_Line    : constant Positive := Aerodromes_End_Line + 1;
       First_Volume_Line     : constant Positive := Volumes_Start_Line + 1;
       Volumes_End_Line      : constant Positive :=
         First_Volume_Line + Volume_Count;
+      Points_Start_Line     : constant Positive := Volumes_End_Line + 1;
+      First_Point_Line      : constant Positive := Points_Start_Line + 1;
+      Points_End_Line       : constant Positive :=
+        First_Point_Line + Point_Count;
    begin
       return
         (if Number = 1 then
@@ -248,6 +267,18 @@ package body Aip_To_Json.Json_Writer is
                       (Number - First_Volume_Line + 1))),
               Is_Last => Number = Volumes_End_Line - 1)
          elsif Number = Volumes_End_Line then
+           Array_Indent & "],"
+         elsif Number = Points_Start_Line then
+           Array_Indent & Json_Utilities.Json_String ("significant_points")
+           & ": ["
+         elsif Number < Points_End_Line then
+           Array_Line
+             (Significant_Point_Json
+                (Data.Significant_Points
+                   (Aeronautical_Data.Significant_Point_Index_Type
+                      (Number - First_Point_Line + 1))),
+              Is_Last => Number = Points_End_Line - 1)
+         elsif Number = Points_End_Line then
            Array_Indent & "]"
          else
            "}");

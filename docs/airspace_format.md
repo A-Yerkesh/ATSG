@@ -143,13 +143,11 @@ operation. Real AIP data uses them; this format does not.
 
 ## Limits and unchecked rules
 
-`POINT` blocks are defined by the format but not read yet: a file that
-contains one is rejected.
-
 Limits of values; anything beyond them is an error:
-- A file has at most 10 aerodromes and at most 100 airspace volumes. These
-  are only limits: the data read from a file holds exactly as many
-  aerodromes and volumes as the file defines.
+- A file has at most 10 aerodromes, at most 10 significant points and at
+  most 100 airspace volumes. These are only limits: the data read from a
+  file holds exactly as many aerodromes, points and volumes as the file
+  defines.
 - A polygon has 3 to 20 corners.
 - A circle's radius is a whole number of NM, from 1 to 500.
 

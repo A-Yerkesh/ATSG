@@ -1,5 +1,5 @@
-// Reads the aerodromes and airspace volumes from the aeronautical data JSON
-// and rejects data that does not follow the format.
+// Reads the aerodromes, airspace volumes and significant points from the
+// aeronautical data JSON and rejects data that does not follow the format.
 
 const NAME_PATTERN = /^[A-Z0-9-]{1,24}$/;
 const VOLUME_TYPES = ["CTR", "TMA", "CTA"];
@@ -64,11 +64,12 @@ function isPolygon(value) {
   );
 }
 
-// Returns the first problem of an aerodrome, or null if it is valid.
-function findAerodromeError(aerodrome) {
-  if (!isObject(aerodrome)) return "not an object";
-  if (!isName(aerodrome.name)) return "invalid name";
-  if (!isPosition(aerodrome)) return "invalid position";
+// Returns the first problem of an object with a name and a position, such as
+// an aerodrome, or null if it is valid.
+function findNamedPositionError(value) {
+  if (!isObject(value)) return "not an object";
+  if (!isName(value.name)) return "invalid name";
+  if (!isPosition(value)) return "invalid position";
   return null;
 }
 
@@ -130,15 +131,28 @@ function findDocumentError(document) {
   if (!Array.isArray(document.airspace_volumes)) {
     return "no list of airspace volumes";
   }
+  if (!Array.isArray(document.significant_points)) {
+    return "no list of significant points";
+  }
 
   const itemError =
-    findListError(document.aerodromes, "aerodrome", findAerodromeError) ??
-    findListError(document.airspace_volumes, "airspace volume", findVolumeError);
+    findListError(document.aerodromes, "aerodrome", findNamedPositionError) ??
+    findListError(
+      document.airspace_volumes,
+      "airspace volume",
+      findVolumeError,
+    ) ??
+    findListError(
+      document.significant_points,
+      "significant point",
+      findNamedPositionError,
+    );
   if (itemError !== null) return itemError;
 
   const repeatedName = findRepeatedName([
     ...document.aerodromes,
     ...document.airspace_volumes,
+    ...document.significant_points,
   ]);
   return repeatedName === null ? null : `name ${repeatedName} is not unique`;
 }
@@ -150,8 +164,8 @@ function toPosition(value) {
   };
 }
 
-function toAerodrome(aerodrome) {
-  return { name: aerodrome.name, position: toPosition(aerodrome) };
+function toNamedPosition(value) {
+  return { name: value.name, position: toPosition(value) };
 }
 
 function toVolume(volume) {
@@ -187,7 +201,8 @@ function parseJson(text) {
   }
 }
 
-// Returns the aerodromes and airspace volumes described by a JSON text.
+// Returns the aerodromes, airspace volumes and significant points described
+// by a JSON text.
 export function readAirspace(text) {
   const document = parseJson(text);
   if (!document.succeeded) return document;
@@ -198,8 +213,10 @@ export function readAirspace(text) {
   return {
     succeeded: true,
     value: {
-      aerodromes: document.value.aerodromes.map(toAerodrome),
+      aerodromes: document.value.aerodromes.map(toNamedPosition),
       volumes: document.value.airspace_volumes.map(toVolume),
+      significantPoints:
+        document.value.significant_points.map(toNamedPosition),
     },
   };
 }

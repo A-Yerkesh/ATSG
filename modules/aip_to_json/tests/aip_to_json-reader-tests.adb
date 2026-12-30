@@ -3,6 +3,7 @@ with Ada.Streams.Stream_IO;
 with Ada.Strings;
 with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
+with Aip_To_Json.Coordinates;
 with Aip_To_Json.Lateral_Limits;
 with Aip_To_Json.Vertical_Limits;
 
@@ -77,6 +78,16 @@ package body Aip_To_Json.Reader.Tests is
        & Line ("  LOWER     " & Lower, Line_End)
        & Line ("END", Line_End));
 
+   --  The 3 lines of a significant point block, valid unless a value given
+   --  is not.
+   function Significant_Point_Block
+     (Name     : String := "CORDA";
+      Position : String := "602000N 0250000E";
+      Line_End : String := LF) return String
+   is (Line ("POINT " & Name, Line_End)
+       & Line ("  POSITION  " & Position, Line_End)
+       & Line ("END", Line_End));
+
    --  Writes the text to the test file, replacing what the file held.
    procedure Write_Test_File (Text : String);
 
@@ -122,6 +133,23 @@ package body Aip_To_Json.Reader.Tests is
       end loop;
       Ada.Streams.Stream_IO.Close (File);
    end Write_Airspace_Volumes;
+
+   --  Writes the given number of significant point blocks to the test file,
+   --  named P01, P02 and so on.
+   procedure Write_Significant_Points (Count : Positive);
+
+   procedure Write_Significant_Points (Count : Positive) is
+      File : Ada.Streams.Stream_IO.File_Type;
+   begin
+      Ada.Streams.Stream_IO.Create
+        (File, Ada.Streams.Stream_IO.Out_File, Test_File_Name);
+      for Number in 1 .. Count loop
+         String'Write
+           (Ada.Streams.Stream_IO.Stream (File),
+            Significant_Point_Block (Name => "P" & Padded (Number, 2)));
+      end loop;
+      Ada.Streams.Stream_IO.Close (File);
+   end Write_Significant_Points;
 
    --  Fails the test unless reading the test file fails with the expected
    --  error on the expected line.
@@ -176,20 +204,26 @@ package body Aip_To_Json.Reader.Tests is
    end Assert_Error_On_Line;
 
    --  Fails the test unless the text is read with the expected numbers of
-   --  aerodromes and airspace volumes.
+   --  aerodromes, airspace volumes and significant points.
    procedure Assert_Counts
-     (Description                    : String;
-      Text                           : String;
-      Expected_Aerodrome_Count       : Aeronautical_Data.Aerodrome_Count_Type;
-      Expected_Airspace_Volume_Count :
-        Aeronautical_Data.Airspace_Volume_Count_Type);
+     (Description                      : String;
+      Text                             : String;
+      Expected_Aerodrome_Count         :
+        Aeronautical_Data.Aerodrome_Count_Type;
+      Expected_Airspace_Volume_Count   :
+        Aeronautical_Data.Airspace_Volume_Count_Type;
+      Expected_Significant_Point_Count :
+        Aeronautical_Data.Significant_Point_Count_Type);
 
    procedure Assert_Counts
-     (Description                    : String;
-      Text                           : String;
-      Expected_Aerodrome_Count       : Aeronautical_Data.Aerodrome_Count_Type;
-      Expected_Airspace_Volume_Count :
-        Aeronautical_Data.Airspace_Volume_Count_Type)
+     (Description                      : String;
+      Text                             : String;
+      Expected_Aerodrome_Count         :
+        Aeronautical_Data.Aerodrome_Count_Type;
+      Expected_Airspace_Volume_Count   :
+        Aeronautical_Data.Airspace_Volume_Count_Type;
+      Expected_Significant_Point_Count :
+        Aeronautical_Data.Significant_Point_Count_Type)
    is
    begin
       Write_Test_File (Text);
@@ -203,6 +237,10 @@ package body Aip_To_Json.Reader.Tests is
             Assert
               (Result.Airspace_Volume_Count = Expected_Airspace_Volume_Count,
                "wrong number of airspace volumes in " & Description);
+            Assert
+              (Result.Significant_Point_Count
+               = Expected_Significant_Point_Count,
+               "wrong number of significant points in " & Description);
          else
             Assert
               (False,
@@ -212,8 +250,8 @@ package body Aip_To_Json.Reader.Tests is
       end;
    end Assert_Counts;
 
-   --  Reads every value of a valid text: an aerodrome, a circle and a
-   --  polygon.
+   --  Reads every value of a valid text: an aerodrome, a circle, a polygon
+   --  and a significant point.
    procedure Test_Valid_File
      (Test : in out AUnit.Test_Cases.Test_Case'Class);
 
@@ -222,7 +260,7 @@ package body Aip_To_Json.Reader.Tests is
    is
       pragma Unreferenced (Test);
       Valid_Text : constant String :=
-        Line ("# One aerodrome, a circle and a polygon.")
+        Line ("# One aerodrome, a circle, a polygon and a point.")
         & Line ("")
         & Aerodrome_Block
         & Line ("")
@@ -235,9 +273,11 @@ package body Aip_To_Json.Reader.Tests is
              Unit    => "ACC",
              Lateral => Box,
              Upper   => "FL 245",
-             Lower   => "FL 095");
+             Lower   => "FL 095")
+        & Line ("")
+        & Significant_Point_Block;
    begin
-      Assert_Counts ("valid text", Valid_Text, 1, 2);
+      Assert_Counts ("valid text", Valid_Text, 1, 2, 1);
       Write_Test_File (Valid_Text);
       declare
          Result : constant Read_Result_Type := Read (Test_File_Name);
@@ -250,7 +290,17 @@ package body Aip_To_Json.Reader.Tests is
                  Result.Data.Airspace_Volumes (1);
                Polygonal : constant Aeronautical_Data.Airspace_Volume_Type :=
                  Result.Data.Airspace_Volumes (2);
+               Point     : constant Aeronautical_Data.Significant_Point_Type :=
+                 Result.Data.Significant_Points (1);
             begin
+               Assert
+                 (Aeronautical_Data.Names.To_String (Point.Name) = "CORDA",
+                  "significant point name");
+               Assert
+                 (Coordinates.Is_Same_Point
+                    (Point.Position,
+                     Coordinates.Parse_Position ("602000N 0250000E").Position),
+                  "significant point position");
                Assert
                  (Aeronautical_Data.Names.To_String (Aerodrome.Name) = "APTW",
                   "aerodrome name");
@@ -312,17 +362,18 @@ package body Aip_To_Json.Reader.Tests is
       Assert_Counts
         ("Windows line ends",
          Aerodrome_Block (Line_End => CR_LF)
-         & Airspace_Block (Line_End => CR_LF),
-         1, 1);
-      Assert_Counts ("empty text", "", 0, 0);
+         & Airspace_Block (Line_End => CR_LF)
+         & Significant_Point_Block (Line_End => CR_LF),
+         1, 1, 1);
+      Assert_Counts ("empty text", "", 0, 0, 0);
       Assert_Counts
         ("comments only",
          Line ("# Only comments.") & Line ("") & Line ("   # indented"),
-         0, 0);
+         0, 0, 0);
       Assert_Counts
         ("line of 200 characters",
          Line ("#" & Repeated ("x", 199)) & Aerodrome_Block,
-         1, 0);
+         1, 0, 0);
    end Test_Other_Valid_Files;
 
    --  Reports a file that does not exist, without a line.
@@ -412,11 +463,15 @@ package body Aip_To_Json.Reader.Tests is
          & Line ("END"),
          Missing_End, 1);
       Assert_Error_On_Line
-        ("significant point",
-         Line ("POINT ORVAL")
-         & Line ("  POSITION  600000N 0180000E")
-         & Line ("END"),
-         Point_Not_Supported, 1);
+        ("significant point without POSITION",
+         Line ("POINT CORDA") & Line ("END"),
+         Missing_Statement, 2);
+      Assert_Error_On_Line
+        ("significant point before END of the block before it",
+         Line ("AERODROME APTW")
+         & Line ("  POSITION  600000N 0170000E")
+         & Significant_Point_Block,
+         Missing_End, 1);
    end Test_Block_Errors;
 
    --  Reports the first invalid value of a block on its own line.
@@ -458,10 +513,18 @@ package body Aip_To_Json.Reader.Tests is
         ("lower above upper",
          Airspace_Block (Upper => "FL 95", Lower => "FL 245"),
          Lower_Not_Below_Upper, 8);
+      Assert_Error_On_Line
+        ("lower case name of a significant point",
+         Significant_Point_Block (Name => "corda"),
+         Invalid_Name, 1);
+      Assert_Error_On_Line
+        ("60 minutes in a significant point",
+         Significant_Point_Block (Position => "606000N 0250000E"),
+         Invalid_Position, 2);
    end Test_Value_Errors;
 
    --  Reports rules about the whole file: unique names and the limits on
-   --  aerodromes and airspace volumes.
+   --  aerodromes, airspace volumes and significant points.
    procedure Test_File_Errors
      (Test : in out AUnit.Test_Cases.Test_Case'Class);
 
@@ -474,6 +537,17 @@ package body Aip_To_Json.Reader.Tests is
         ("aerodrome and volume with one name",
          Aerodrome_Block (Name => "CTR-W") & Airspace_Block,
          Duplicate_Name, 4);
+      Assert_Error_On_Line
+        ("aerodrome and significant point with one name",
+         Aerodrome_Block (Name => "CORDA") & Significant_Point_Block,
+         Duplicate_Name, 4);
+      Assert_Error_On_Line
+        ("significant point and volume with one name",
+         Significant_Point_Block (Name => "CTR-W") & Airspace_Block,
+         Duplicate_Name, 4);
+      Write_Significant_Points (11);
+      Assert_Test_File_Error
+        ("11 significant points", Too_Many_Significant_Points, 31);
       Write_Aerodromes (11);
       Assert_Test_File_Error ("11 aerodromes", Too_Many_Aerodromes, 31);
       Write_Airspace_Volumes (101);

@@ -77,6 +77,16 @@ package body Aip_To_Json.Reader is
       end case;
    end record;
 
+   --  A significant point, or the first error in its block.
+   type Significant_Point_Result_Type (Parsed_Successfully : Boolean) is record
+      case Parsed_Successfully is
+         when True  =>
+            Significant_Point : Aeronautical_Data.Significant_Point_Type;
+         when False =>
+            Error             : Reader_Error_Type;
+      end case;
+   end record;
+
    type Next_Line_Status_Type is (Line_Read, File_Ended, Read_Failed);
 
    --  The next line of a file, or that there is none, or that it could not
@@ -99,19 +109,25 @@ package body Aip_To_Json.Reader is
    end record;
 
    --  Everything known while a file is read: the statements of the block
-   --  being collected, the aerodromes and airspace volumes found so far,
-   --  and whether reading has failed. Only the first entries up to each
-   --  count hold data.
+   --  being collected, the aerodromes, airspace volumes and significant
+   --  points found so far, and whether reading has failed. Only the first
+   --  entries up to each count hold data.
    type Reader_State_Type is record
-      Block_Statements      : Statements_Array_Type (Statement_Index_Type);
-      Block_Statement_Count : Statement_Count_Type;
-      Aerodromes            : Aeronautical_Data.Aerodromes_Array_Type
-                                (Aeronautical_Data.Aerodrome_Index_Type);
-      Aerodrome_Count       : Aeronautical_Data.Aerodrome_Count_Type;
-      Airspace_Volumes      : Aeronautical_Data.Airspace_Volumes_Array_Type
-                                (Aeronautical_Data.Airspace_Volume_Index_Type);
-      Airspace_Volume_Count : Aeronautical_Data.Airspace_Volume_Count_Type;
-      Outcome               : Reading_Outcome_Type;
+      Block_Statements        : Statements_Array_Type (Statement_Index_Type);
+      Block_Statement_Count   : Statement_Count_Type;
+      Aerodromes              :
+        Aeronautical_Data.Aerodromes_Array_Type
+          (Aeronautical_Data.Aerodrome_Index_Type);
+      Aerodrome_Count         : Aeronautical_Data.Aerodrome_Count_Type;
+      Airspace_Volumes        :
+        Aeronautical_Data.Airspace_Volumes_Array_Type
+          (Aeronautical_Data.Airspace_Volume_Index_Type);
+      Airspace_Volume_Count   : Aeronautical_Data.Airspace_Volume_Count_Type;
+      Significant_Points      :
+        Aeronautical_Data.Significant_Points_Array_Type
+          (Aeronautical_Data.Significant_Point_Index_Type);
+      Significant_Point_Count : Aeronautical_Data.Significant_Point_Count_Type;
+      Outcome                 : Reading_Outcome_Type;
    end record;
 
    Aerodrome_Block_Keywords : constant Keywords_Array_Type :=
@@ -127,6 +143,9 @@ package body Aip_To_Json.Reader is
       Upper_Keyword,
       Lower_Keyword,
       End_Keyword];
+
+   Significant_Point_Block_Keywords : constant Keywords_Array_Type :=
+     [Point_Keyword, Position_Keyword, End_Keyword];
 
    --  How a keyword is written in AIP text, e.g. "UPPER".
    function Keyword_Text (Keyword : Keyword_Type) return String is
@@ -245,6 +264,19 @@ package body Aip_To_Json.Reader is
      with Pre => Block'First = Airspace_Block_Keywords'First
                  and then Ends_With_Its_Only_End (Block);
 
+   --  Significant point from a block whose statements are in the right
+   --  order, or the first invalid value in it.
+   function To_Significant_Point
+     (Block : Statements_Array_Type) return Significant_Point_Result_Type
+     with Pre => Has_Keywords (Block, Significant_Point_Block_Keywords);
+
+   --  Significant point from its block, from "POINT CORDA" to "END", or the
+   --  first error in the block.
+   function Parse_Significant_Point_Block
+     (Block : Statements_Array_Type) return Significant_Point_Result_Type
+     with Pre => Block'First = Significant_Point_Block_Keywords'First
+                 and then Ends_With_Its_Only_End (Block);
+
    --  Opens the named file for reading, e.g. "data/airspace.txt", and
    --  tells whether it could be opened.
    function Open_For_Reading
@@ -266,8 +298,8 @@ package body Aip_To_Json.Reader is
      with Pre  => not State.Outcome.Has_Failed,
           Post => State.Outcome.Has_Failed;
 
-   --  True if an aerodrome or airspace volume read so far has the name,
-   --  e.g. "CTR-W".
+   --  True if an aerodrome, airspace volume or significant point read so
+   --  far has the name, e.g. "CTR-W".
    function Is_Name_Taken
      (State : Reader_State_Type;
       Name  : String) return Boolean
@@ -278,6 +310,11 @@ package body Aip_To_Json.Reader is
          (for some Index in 1 .. State.Airspace_Volume_Count =>
             Aeronautical_Data.Names.To_String
               (State.Airspace_Volumes (Index).Name)
+            = Name)
+       or else
+         (for some Index in 1 .. State.Significant_Point_Count =>
+            Aeronautical_Data.Names.To_String
+              (State.Significant_Points (Index).Name)
             = Name));
 
    --  Adds an aerodrome whose block starts on the given line, or records
@@ -296,8 +333,17 @@ package body Aip_To_Json.Reader is
       Header_Line     : Line_Number_Type)
      with Pre => not State.Outcome.Has_Failed;
 
-   --  Turns the collected block into an aerodrome or airspace volume and
-   --  adds it, or records the first error in the block.
+   --  Adds a significant point whose block starts on the given line, or
+   --  records why it cannot be added, e.g. Duplicate_Name.
+   procedure Add_Significant_Point
+     (State             : in out Reader_State_Type;
+      Significant_Point : Aeronautical_Data.Significant_Point_Type;
+      Header_Line       : Line_Number_Type)
+     with Pre => not State.Outcome.Has_Failed;
+
+   --  Turns the collected block into an aerodrome, airspace volume or
+   --  significant point and adds it, or records the first error in the
+   --  block.
    procedure Finish_Block (State : in out Reader_State_Type)
      with Pre => not State.Outcome.Has_Failed
                  and then State.Block_Statement_Count > 0
@@ -335,7 +381,8 @@ package body Aip_To_Json.Reader is
      (File  : Ada.Text_IO.File_Type;
       State : in out Reader_State_Type);
 
-   --  The aerodromes and airspace volumes read, or the first error.
+   --  The aerodromes, airspace volumes and significant points read, or the
+   --  first error.
    function Result_Of (State : Reader_State_Type) return Read_Result_Type;
 
    --  Reads an open file to its end, closes it, and returns what was read.
@@ -556,6 +603,54 @@ package body Aip_To_Json.Reader is
             Error => Order_Error (Block, Airspace_Block_Keywords)));
    end Parse_Airspace_Block;
 
+   function To_Significant_Point
+     (Block : Statements_Array_Type) return Significant_Point_Result_Type
+   is
+      Name_Text : constant String := Value_Text (Block, Point_Keyword);
+      Position  : constant Coordinates.Position_Result_Type :=
+        Coordinates.Parse_Position (Value_Text (Block, Position_Keyword));
+
+      Name_Is_Valid     : constant Boolean := Is_Valid_Name (Name_Text);
+      Position_Is_Valid : constant Boolean := Position.Parsed_Successfully;
+   begin
+      return
+        (if Name_Is_Valid and then Position_Is_Valid then
+           (Parsed_Successfully => True,
+            Significant_Point   =>
+              (Name     =>
+                 Aeronautical_Data.Names.To_Bounded_String (Name_Text),
+               Position => Position.Position))
+         elsif not Name_Is_Valid then
+           (Parsed_Successfully => False,
+            Error               =>
+              (Kind        => Invalid_Name,
+               Line_Number => Line_Of (Block, Point_Keyword)))
+         elsif not Position_Is_Valid then
+           (Parsed_Successfully => False,
+            Error               =>
+              (Kind        => Invalid_Position,
+               Line_Number => Line_Of (Block, Position_Keyword)))
+         else
+           (Parsed_Successfully => False,
+            Error               =>
+              (Kind        => Unexpected_Error,
+               Line_Number => Line_Of (Block, Point_Keyword))));
+   end To_Significant_Point;
+
+   function Parse_Significant_Point_Block
+     (Block : Statements_Array_Type) return Significant_Point_Result_Type
+   is
+      Order_Is_Valid : constant Boolean :=
+        Has_Keywords (Block, Significant_Point_Block_Keywords);
+   begin
+      return
+        (if Order_Is_Valid then
+           To_Significant_Point (Block)
+         else
+           (Parsed_Successfully => False,
+            Error => Order_Error (Block, Significant_Point_Block_Keywords)));
+   end Parse_Significant_Point_Block;
+
    function Open_For_Reading
      (File : in out Ada.Text_IO.File_Type;
       Name : String) return Boolean
@@ -667,6 +762,35 @@ package body Aip_To_Json.Reader is
       end if;
    end Add_Airspace_Volume;
 
+   procedure Add_Significant_Point
+     (State             : in out Reader_State_Type;
+      Significant_Point : Aeronautical_Data.Significant_Point_Type;
+      Header_Line       : Line_Number_Type)
+   is
+      Has_Room    : constant Boolean :=
+        State.Significant_Point_Count
+        < Aeronautical_Data.Max_Significant_Points_Count;
+      Name_Is_New : constant Boolean :=
+        not Is_Name_Taken
+              (State,
+               Aeronautical_Data.Names.To_String (Significant_Point.Name));
+   begin
+      if Has_Room and then Name_Is_New then
+         State.Significant_Point_Count := State.Significant_Point_Count + 1;
+         State.Significant_Points (State.Significant_Point_Count) :=
+           Significant_Point;
+      elsif not Has_Room then
+         Fail
+           (State,
+            (Kind        => Too_Many_Significant_Points,
+             Line_Number => Header_Line));
+      elsif not Name_Is_New then
+         Fail (State, (Kind => Duplicate_Name, Line_Number => Header_Line));
+      else
+         Fail (State, (Kind => Unexpected_Error, Line_Number => Header_Line));
+      end if;
+   end Add_Significant_Point;
+
    procedure Finish_Block (State : in out Reader_State_Type) is
       Block       : constant Statements_Array_Type :=
         State.Block_Statements
@@ -699,6 +823,18 @@ package body Aip_To_Json.Reader is
                Fail (State, Volume.Error);
             end if;
          end;
+      elsif First.Keyword = Point_Keyword then
+         declare
+            Point : constant Significant_Point_Result_Type :=
+              Parse_Significant_Point_Block (Block);
+         begin
+            if Point.Parsed_Successfully then
+               Add_Significant_Point
+                 (State, Point.Significant_Point, Header_Line);
+            else
+               Fail (State, Point.Error);
+            end if;
+         end;
       else
          Fail (State, (Kind => Unexpected_Error, Line_Number => Header_Line));
       end if;
@@ -712,14 +848,10 @@ package body Aip_To_Json.Reader is
       Block_Is_Full : constant Boolean :=
         State.Block_Statement_Count = Max_Block_Statements;
       Starts_Block  : constant Boolean :=
-        Statement.Keyword in Aerodrome_Keyword | Airspace_Keyword;
+        Statement.Keyword
+          in Aerodrome_Keyword | Airspace_Keyword | Point_Keyword;
    begin
-      if Statement.Keyword = Point_Keyword then
-         Fail
-           (State,
-            (Kind        => Point_Not_Supported,
-             Line_Number => Statement.Line_Number));
-      elsif not Block_Is_Open and then Starts_Block then
+      if not Block_Is_Open and then Starts_Block then
          State.Block_Statements (Statement_Index_Type'First) := Statement;
          State.Block_Statement_Count := Statement_Index_Type'First;
       elsif not Block_Is_Open then
@@ -841,33 +973,40 @@ package body Aip_To_Json.Reader is
 
    function Result_Of (State : Reader_State_Type) return Read_Result_Type is
      (if not State.Outcome.Has_Failed then
-        (Read_Successfully     => True,
-         Aerodrome_Count       => State.Aerodrome_Count,
-         Airspace_Volume_Count => State.Airspace_Volume_Count,
-         Data                  =>
-           (Aerodrome_Count       => State.Aerodrome_Count,
-            Airspace_Volume_Count => State.Airspace_Volume_Count,
-            Aerodromes            =>
+        (Read_Successfully       => True,
+         Aerodrome_Count         => State.Aerodrome_Count,
+         Airspace_Volume_Count   => State.Airspace_Volume_Count,
+         Significant_Point_Count => State.Significant_Point_Count,
+         Data                    =>
+           (Aerodrome_Count         => State.Aerodrome_Count,
+            Airspace_Volume_Count   => State.Airspace_Volume_Count,
+            Significant_Point_Count => State.Significant_Point_Count,
+            Aerodromes              =>
               State.Aerodromes (1 .. State.Aerodrome_Count),
-            Airspace_Volumes      =>
-              State.Airspace_Volumes (1 .. State.Airspace_Volume_Count)))
+            Airspace_Volumes        =>
+              State.Airspace_Volumes (1 .. State.Airspace_Volume_Count),
+            Significant_Points      =>
+              State.Significant_Points (1 .. State.Significant_Point_Count)))
       else
-        (Read_Successfully     => False,
-         Aerodrome_Count       => 0,
-         Airspace_Volume_Count => 0,
-         Error                 => State.Outcome.Error));
+        (Read_Successfully       => False,
+         Aerodrome_Count         => 0,
+         Airspace_Volume_Count   => 0,
+         Significant_Point_Count => 0,
+         Error                   => State.Outcome.Error));
 
    function Read_Open_File
      (File : in out Ada.Text_IO.File_Type) return Read_Result_Type
    is
       State : Reader_State_Type :=
-        (Block_Statements      => <>,
-         Block_Statement_Count => 0,
-         Aerodromes            => <>,
-         Aerodrome_Count       => 0,
-         Airspace_Volumes      => <>,
-         Airspace_Volume_Count => 0,
-         Outcome               => (Has_Failed => False));
+        (Block_Statements        => <>,
+         Block_Statement_Count   => 0,
+         Aerodromes              => <>,
+         Aerodrome_Count         => 0,
+         Airspace_Volumes        => <>,
+         Airspace_Volume_Count   => 0,
+         Significant_Points      => <>,
+         Significant_Point_Count => 0,
+         Outcome                 => (Has_Failed => False));
    begin
       Read_All_Lines (File, State);
       if not Close_File (File) and then not State.Outcome.Has_Failed then
@@ -884,10 +1023,11 @@ package body Aip_To_Json.Reader is
         (if Opened then
            Read_Open_File (File)
          else
-           (Read_Successfully     => False,
-            Aerodrome_Count       => 0,
-            Airspace_Volume_Count => 0,
-            Error                 => (Kind => Cannot_Open_File)));
+           (Read_Successfully       => False,
+            Aerodrome_Count         => 0,
+            Airspace_Volume_Count   => 0,
+            Significant_Point_Count => 0,
+            Error                   => (Kind => Cannot_Open_File)));
    end Read;
 
 end Aip_To_Json.Reader;

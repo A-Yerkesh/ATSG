@@ -1,20 +1,22 @@
 # Aeronautical data JSON format
 
-The aerodromes and airspace volumes of the airspace description, written by
-`aip_to_json` for the air situation display. One JSON document, not a
-JSON Lines stream: it is static configuration, read once at start.
+The aerodromes, airspace volumes and significant points of the airspace
+description, written by `aip_to_json` for the air situation display. One
+JSON document, not a JSON Lines stream: it is static configuration, read
+once at start.
 
 ## Document
 
 ```json
 {
   "aerodromes": [ <aerodrome>, ... ],
-  "airspace_volumes": [ <airspace volume>, ... ]
+  "airspace_volumes": [ <airspace volume>, ... ],
+  "significant_points": [ <significant point>, ... ]
 }
 ```
 
-Both arrays are always present, empty if the description has none. Their
-order is the order of the description.
+All three arrays are always present, empty if the description has none. The
+objects in each array are in the order of the description.
 
 ## Aerodrome
 
@@ -49,6 +51,14 @@ A position is `{"latitude_deg": <number>, "longitude_deg": <number>}`.
 The texts of the limits are written in one form: `SFC`, `<n> FT AMSL`,
 `FL <n>` without leading zeros, and `UNL`.
 
+## Significant point
+
+| Field | Type | Meaning |
+|---|---|---|
+| `name` | string | identifier, e.g. `"CORDA"` |
+| `latitude_deg` | number | latitude of the point, north positive |
+| `longitude_deg` | number | longitude of the point, east positive |
+
 ## Numbers
 
 - Degrees have 6 decimals: 10⁻⁶ degrees is about 0.1 m.
@@ -57,9 +67,9 @@ The texts of the limits are written in one form: `SFC`, `<n> FT AMSL`,
 
 ## Layout
 
-Each aerodrome and each airspace volume is on its own line, indented by
-four spaces inside its array, so that the file can be read and compared
-line by line.
+Each aerodrome, airspace volume and significant point is on its own line,
+indented by four spaces inside its array, so that the file can be read and
+compared line by line.
 
 ## Writing
 
@@ -76,6 +86,9 @@ find no file, but never a file that is only partly written.
   ],
   "airspace_volumes": [
     {"name": "CTR-W", "type": "CTR", "class": "D", "ansp": "ANSP-WEST", "unit": "TWR", "circle": {"centre": {"latitude_deg": 60.000000, "longitude_deg": 17.000000}, "radius_nm": 10}, "upper_flight_level": 25.00, "upper_text": "2500 FT AMSL", "lower_flight_level": 0.00, "lower_text": "SFC"}
+  ],
+  "significant_points": [
+    {"name": "CORDA", "latitude_deg": 60.333333, "longitude_deg": 25.000000}
   ]
 }
 ```

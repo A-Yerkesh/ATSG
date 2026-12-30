@@ -5,6 +5,7 @@ import { toPoint } from "./projection.js";
 
 const BACKGROUND_COLOUR = "#1f1c19";
 const AERODROME_COLOUR = "#d0c4b2";
+const SIGNIFICANT_POINT_COLOUR = "#9c9083";
 const SCALE_BAR_COLOUR = "#9c9083";
 const LABEL_FONT = "11px monospace";
 const LABEL_LINE_HEIGHT_PX = 14;
@@ -17,6 +18,11 @@ const BOUNDARY_STYLES = {
 };
 
 const AERODROME_SYMBOL_RADIUS_PX = 3;
+
+// Corners of the triangle around a significant point, from its centre.
+const SIGNIFICANT_POINT_TOP_PX = 6;
+const SIGNIFICANT_POINT_BOTTOM_PX = 3;
+const SIGNIFICANT_POINT_HALF_WIDTH_PX = 5;
 
 const SCALE_BAR_MAXIMUM_WIDTH_PX = 150;
 const SCALE_BAR_MARGIN_PX = 24;
@@ -110,6 +116,40 @@ function drawAerodrome(context, view, aerodrome, referencePosition) {
   drawLabel(context, [aerodrome.name], labelPixel, AERODROME_COLOUR, "left");
 }
 
+// Draws a significant point as an outlined triangle with its name.
+function drawSignificantPoint(
+  context,
+  view,
+  significantPoint,
+  referencePosition,
+) {
+  const pixel = toPixel(
+    toPoint(significantPoint.position, referencePosition),
+    view,
+  );
+  const leftPx = pixel.x - SIGNIFICANT_POINT_HALF_WIDTH_PX;
+  const rightPx = pixel.x + SIGNIFICANT_POINT_HALF_WIDTH_PX;
+  const topPx = pixel.y - SIGNIFICANT_POINT_TOP_PX;
+  const bottomPx = pixel.y + SIGNIFICANT_POINT_BOTTOM_PX;
+
+  context.strokeStyle = SIGNIFICANT_POINT_COLOUR;
+  context.lineWidth = 1;
+  drawPolygon(context, [
+    { x: pixel.x, y: topPx },
+    { x: rightPx, y: bottomPx },
+    { x: leftPx, y: bottomPx },
+  ]);
+
+  const labelPixel = { x: pixel.x + LABEL_GAP_PX, y: pixel.y + LABEL_GAP_PX };
+  drawLabel(
+    context,
+    [significantPoint.name],
+    labelPixel,
+    SIGNIFICANT_POINT_COLOUR,
+    "left",
+  );
+}
+
 // Draws a bar at the bottom left that shows a round distance in NM.
 function drawScaleBar(context, view) {
   const lengthNm = chooseScaleBarNm(view, SCALE_BAR_MAXIMUM_WIDTH_PX);
@@ -133,11 +173,15 @@ function drawScaleBar(context, view) {
   drawLabel(context, [`${lengthNm} NM`], labelPixel, SCALE_BAR_COLOUR, "left");
 }
 
-// Draws the whole map: boundaries, aerodromes and the scale bar.
+// Draws the whole map: boundaries, significant points, aerodromes and the
+// scale bar.
 export function drawMap(context, view, airspace, referencePosition) {
   drawBackground(context, view);
   for (const volumes of groupByOutline(airspace.volumes)) {
     drawOutline(context, view, volumes, referencePosition);
+  }
+  for (const significantPoint of airspace.significantPoints) {
+    drawSignificantPoint(context, view, significantPoint, referencePosition);
   }
   for (const aerodrome of airspace.aerodromes) {
     drawAerodrome(context, view, aerodrome, referencePosition);
