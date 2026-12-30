@@ -24,12 +24,12 @@ package body Aip_To_Json.Error_Messages.Tests is
       Assert_Message
         (Reader_Message
            ("data/airspace.txt",
-            (Kind => Reader.Invalid_Position, Line_Number => 12)),
+            (Kind => Aip_Reader.Invalid_Position, Line_Number => 12)),
          "data/airspace.txt:12: invalid position");
       Assert_Message
         (Reader_Message
            ("data/airspace.txt",
-            (Kind => Reader.Missing_End, Line_Number => 1)),
+            (Kind => Aip_Reader.Missing_End, Line_Number => 1)),
          "data/airspace.txt:1: block without END");
    end Test_Error_On_Line;
 
@@ -44,7 +44,7 @@ package body Aip_To_Json.Error_Messages.Tests is
    begin
       Assert_Message
         (Reader_Message
-           ("data/no_such_file.txt", (Kind => Reader.Cannot_Open_File)),
+           ("data/no_such_file.txt", (Kind => Aip_Reader.Cannot_Open_File)),
          "data/no_such_file.txt: cannot open the file");
    end Test_Error_Of_Whole_File;
 
@@ -59,21 +59,22 @@ package body Aip_To_Json.Error_Messages.Tests is
    begin
       Assert_Message
         (Reader_Message
-           ("a.txt", (Kind => Reader.Line_Too_Long, Line_Number => 2)),
+           ("a.txt", (Kind => Aip_Reader.Line_Too_Long, Line_Number => 2)),
          "a.txt:2: line longer than 200 characters");
       Assert_Message
         (Reader_Message
-           ("a.txt", (Kind => Reader.Too_Many_Aerodromes, Line_Number => 31)),
+           ("a.txt",
+            (Kind => Aip_Reader.Too_Many_Aerodromes, Line_Number => 31)),
          "a.txt:31: more than 10 aerodromes");
       Assert_Message
         (Reader_Message
            ("a.txt",
-            (Kind        => Reader.Too_Many_Significant_Points,
+            (Kind        => Aip_Reader.Too_Many_Significant_Points,
              Line_Number => 31)),
          "a.txt:31: more than 10 significant points");
       Assert_Message
         (Reader_Message
-           ("a.txt", (Kind => Reader.Invalid_Name, Line_Number => 1)),
+           ("a.txt", (Kind => Aip_Reader.Invalid_Name, Line_Number => 1)),
          "a.txt:1: invalid name, use 1 to 24 of A to Z, 0 to 9 and -");
    end Test_Limits_In_Messages;
 

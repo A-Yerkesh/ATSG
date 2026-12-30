@@ -1,6 +1,7 @@
 # Ada and Alire build output.
 obj/
 bin/
+lib/
 **/alire/*
 !**/alire/alire.lock
 config/

@@ -2,6 +2,9 @@
 --  to JSON.
 
 with "build_switches.gpr";
+with "aeronautical_data.gpr";
+with "aip_reader.gpr";
+with "json_writer.gpr";
 
 project Aip_To_Json is
 

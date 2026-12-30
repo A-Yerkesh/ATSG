@@ -5,9 +5,9 @@
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Text_IO;
+with Aip_Reader;
 with Aip_To_Json.Error_Messages;
-with Aip_To_Json.Json_Writer;
-with Aip_To_Json.Reader;
+with Json_Writer;
 
 procedure Aip_To_Json.Main is
 
@@ -36,8 +36,8 @@ procedure Aip_To_Json.Main is
 
    procedure Convert (Description_File_Name : String; Json_File_Name : String)
    is
-      Description : constant Reader.Read_Result_Type :=
-        Reader.Read (Description_File_Name);
+      Description : constant Aip_Reader.Read_Result_Type :=
+        Aip_Reader.Read (Description_File_Name);
    begin
       if Description.Read_Successfully then
          declare
