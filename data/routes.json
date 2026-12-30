@@ -1,0 +1,6 @@
+{
+  "routes": [
+    {"name": "APTW-APTE", "departure": "APTW", "points": ["ARNIK", "BELOS", "CORDA", "DUNIR", "ELKOS"], "destination": "APTE"},
+    {"name": "APTE-APTW", "departure": "APTE", "points": ["FASIN", "GORVA", "HALDO", "IRVEN", "JUNOS"], "destination": "APTW"}
+  ]
+}

@@ -13,6 +13,7 @@ ATSG/
   data/                       input data shared by modules
     airspace.txt              airspace description (pseudo-AIP)
     airspace.json             generated from airspace.txt, not committed
+    routes.json               planned routes between aerodromes
   toolchain/                  crate atsg_toolchain: versions and build switches
     alire.toml                exact versions of toolchain and libraries
     build_switches.gpr        compiler and binder switches shared by all Ada modules

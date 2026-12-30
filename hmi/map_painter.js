@@ -6,6 +6,8 @@ import { toPoint } from "./projection.js";
 const BACKGROUND_COLOUR = "#1f1c19";
 const AERODROME_COLOUR = "#d0c4b2";
 const SIGNIFICANT_POINT_COLOUR = "#9c9083";
+const ROUTE_COLOUR = "#a0674f";
+const ROUTE_DASH_PX = [4, 4];
 const SCALE_BAR_COLOUR = "#9c9083";
 const LABEL_FONT = "11px monospace";
 const LABEL_LINE_HEIGHT_PX = 14;
@@ -173,12 +175,29 @@ function drawScaleBar(context, view) {
   drawLabel(context, [`${lengthNm} NM`], labelPixel, SCALE_BAR_COLOUR, "left");
 }
 
-// Draws the whole map: boundaries, significant points, aerodromes and the
-// scale bar.
-export function drawMap(context, view, airspace, referencePosition) {
+// Draws a route as straight lines between its positions.
+function drawRoute(context, view, route, referencePosition) {
+  context.strokeStyle = ROUTE_COLOUR;
+  context.lineWidth = 1;
+  context.setLineDash(ROUTE_DASH_PX);
+  context.beginPath();
+  for (const position of route.positions) {
+    const pixel = toPixel(toPoint(position, referencePosition), view);
+    context.lineTo(pixel.x, pixel.y);
+  }
+  context.stroke();
+  context.setLineDash([]);
+}
+
+// Draws the whole map: boundaries, routes, significant points, aerodromes
+// and the scale bar.
+export function drawMap(context, view, airspace, routes, referencePosition) {
   drawBackground(context, view);
   for (const volumes of groupByOutline(airspace.volumes)) {
     drawOutline(context, view, volumes, referencePosition);
+  }
+  for (const route of routes) {
+    drawRoute(context, view, route, referencePosition);
   }
   for (const significantPoint of airspace.significantPoints) {
     drawSignificantPoint(context, view, significantPoint, referencePosition);

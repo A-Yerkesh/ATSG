@@ -1,5 +1,5 @@
-// Starts the air situation display: loads the airspace, draws the map and
-// reacts to the mouse.
+// Starts the air situation display: loads the airspace and the routes, draws
+// the map and reacts to the mouse.
 
 import { findCentre, findExtent, findVolumesAt } from "./airspace_query.js";
 import { readAirspace } from "./airspace_reader.js";
@@ -12,8 +12,10 @@ import {
   zoomView,
 } from "./map_view.js";
 import { toPoint, toPosition } from "./projection.js";
+import { readRoutes } from "./route_reader.js";
 
 const AIRSPACE_URL = "../data/airspace.json";
+const ROUTES_URL = "../data/routes.json";
 
 const ZOOM_PER_WHEEL_PIXEL = 0.0015;
 const PIXELS_PER_WHEEL_LINE = 16;
@@ -84,7 +86,7 @@ function prepareCanvas(context) {
 }
 
 // Shows the map and keeps it up to date while the user moves and zooms it.
-function runDisplay(airspace, extent) {
+function runDisplay(airspace, routes, extent) {
   const context = canvas.getContext("2d");
   const referencePosition = findCentre(extent);
   let view = fitView(
@@ -94,7 +96,8 @@ function runDisplay(airspace, extent) {
     window.innerHeight,
   );
 
-  const redraw = () => drawMap(context, view, airspace, referencePosition);
+  const redraw = () =>
+    drawMap(context, view, airspace, routes, referencePosition);
   const updateReadout = (event) => {
     const point = toMapPoint({ x: event.clientX, y: event.clientY }, view);
     showReadout(
@@ -165,7 +168,19 @@ async function start() {
     return;
   }
 
-  runDisplay(airspace.value, extent);
+  const routeFile = await loadText(ROUTES_URL);
+  if (!routeFile.succeeded) {
+    showError(`${ROUTES_URL}: ${routeFile.error}`);
+    return;
+  }
+
+  const routes = readRoutes(routeFile.value, airspace.value);
+  if (!routes.succeeded) {
+    showError(`${ROUTES_URL}: ${routes.error}`);
+    return;
+  }
+
+  runDisplay(airspace.value, routes.value, extent);
 }
 
 await start();

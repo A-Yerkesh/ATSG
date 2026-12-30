@@ -1,7 +1,14 @@
 // Reads the aerodromes, airspace volumes and significant points from the
 // aeronautical data JSON and rejects data that does not follow the format.
 
-const NAME_PATTERN = /^[A-Z0-9-]{1,24}$/;
+import {
+  findListError,
+  findRepeatedName,
+  isName,
+  isObject,
+  parseJson,
+} from "./json_utilities.js";
+
 const VOLUME_TYPES = ["CTR", "TMA", "CTA"];
 const AIRSPACE_CLASSES = ["A", "B", "C", "D", "E", "F", "G"];
 const UNITS = ["TWR", "APP", "ACC"];
@@ -13,14 +20,6 @@ const MINIMUM_RADIUS_NM = 1;
 const MAXIMUM_RADIUS_NM = 500;
 const MINIMUM_CORNERS = 3;
 const MAXIMUM_CORNERS = 20;
-
-function isObject(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isName(value) {
-  return typeof value === "string" && NAME_PATTERN.test(value);
-}
 
 function isNumberBetween(value, minimum, maximum) {
   return Number.isFinite(value) && value >= minimum && value <= maximum;
@@ -102,28 +101,6 @@ function findVolumeError(volume) {
   return null;
 }
 
-// Returns the first problem in a list, or null if every item is valid.
-function findListError(items, itemKind, findItemError) {
-  for (const [index, item] of items.entries()) {
-    const error = findItemError(item);
-    if (error !== null) {
-      const label = isName(item?.name) ? item.name : `number ${index + 1}`;
-      return `${itemKind} ${label}: ${error}`;
-    }
-  }
-  return null;
-}
-
-// Returns the first name that occurs more than once, or null if none does.
-function findRepeatedName(items) {
-  const names = new Set();
-  for (const { name } of items) {
-    if (names.has(name)) return name;
-    names.add(name);
-  }
-  return null;
-}
-
 // Returns the first problem of the whole document, or null if it is valid.
 function findDocumentError(document) {
   if (!isObject(document)) return "the document is not an object";
@@ -190,15 +167,6 @@ function toVolume(volume) {
     lowerFlightLevel: volume.lower_flight_level,
     lowerText: volume.lower_text,
   };
-}
-
-function parseJson(text) {
-  try {
-    return { succeeded: true, value: JSON.parse(text) };
-  } catch (exception) {
-    if (!(exception instanceof SyntaxError)) throw exception;
-    return { succeeded: false, error: `not valid JSON: ${exception.message}` };
-  }
 }
 
 // Returns the aerodromes, airspace volumes and significant points described
