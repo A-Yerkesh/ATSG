@@ -4,6 +4,11 @@
 
 package Atsg_Configuration with Pure is
 
+   --  Exit codes of every module: a problem with its input, output or
+   --  command line, and an internal error, which is a bug in the module.
+   Problem_Exit_Code        : constant := 1;
+   Internal_Error_Exit_Code : constant := 2;
+
    --  Format of the aircraft data sent from the simulator to the gateway:
    --  ASTERIX category 021, edition 2.6.
    Asterix_Category         : constant := 21;

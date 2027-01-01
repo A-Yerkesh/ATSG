@@ -7,13 +7,12 @@ with Ada.Exceptions;
 with Ada.Text_IO;
 with Aip_Reader;
 with Aip_To_Json.Error_Messages;
+with Atsg_Configuration;
 with Json_Writer;
 
 procedure Aip_To_Json.Main is
 
-   Expected_Argument_Count  : constant := 2;
-   Problem_Exit_Status      : constant Ada.Command_Line.Exit_Status := 1;
-   Internal_Error_Exit_Status : constant Ada.Command_Line.Exit_Status := 2;
+   Expected_Argument_Count : constant := 2;
 
    Usage : constant String :=
      "usage: aip_to_json <airspace description file> <JSON file>";
@@ -47,14 +46,16 @@ procedure Aip_To_Json.Main is
             if not Json.Written_Successfully then
                Report
                  (Error_Messages.Writer_Message (Json_File_Name, Json.Error));
-               Ada.Command_Line.Set_Exit_Status (Problem_Exit_Status);
+               Ada.Command_Line.Set_Exit_Status
+                 (Atsg_Configuration.Problem_Exit_Code);
             end if;
          end;
       else
          Report
            (Error_Messages.Reader_Message
               (Description_File_Name, Description.Error));
-         Ada.Command_Line.Set_Exit_Status (Problem_Exit_Status);
+         Ada.Command_Line.Set_Exit_Status
+           (Atsg_Configuration.Problem_Exit_Code);
       end if;
    end Convert;
 
@@ -65,11 +66,12 @@ begin
          Json_File_Name        => Ada.Command_Line.Argument (2));
    else
       Report (Usage);
-      Ada.Command_Line.Set_Exit_Status (Problem_Exit_Status);
+      Ada.Command_Line.Set_Exit_Status (Atsg_Configuration.Problem_Exit_Code);
    end if;
 exception
    when Error : others =>
       Report
         ("internal error: " & Ada.Exceptions.Exception_Information (Error));
-      Ada.Command_Line.Set_Exit_Status (Internal_Error_Exit_Status);
+      Ada.Command_Line.Set_Exit_Status
+        (Atsg_Configuration.Internal_Error_Exit_Code);
 end Aip_To_Json.Main;

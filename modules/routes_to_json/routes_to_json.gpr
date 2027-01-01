@@ -2,6 +2,7 @@
 --  as JSON.
 
 with "build_switches.gpr";
+with "atsg_configuration.gpr";
 with "aeronautical_data.gpr";
 with "aip_reader.gpr";
 with "json_writer.gpr";

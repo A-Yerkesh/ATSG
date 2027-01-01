@@ -12,6 +12,7 @@ generate_c = false
 
 [[depends-on]]
 atsg_toolchain = "*"
+atsg_configuration = "*"
 aeronautical_data = "*"
 aip_reader = "*"
 json_writer = "*"
@@ -19,6 +20,7 @@ aunit = "*"
 
 [[pins]]
 atsg_toolchain = { path = "../../toolchain" }
+atsg_configuration = { path = "../../configuration" }
 aeronautical_data = { path = "../../libraries/aeronautical_data" }
 aip_reader = { path = "../../libraries/aip_reader" }
 json_writer = { path = "../../libraries/json_writer" }

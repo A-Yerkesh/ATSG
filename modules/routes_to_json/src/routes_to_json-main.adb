@@ -6,15 +6,14 @@ with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Text_IO;
 with Aip_Reader;
+with Atsg_Configuration;
 with Json_Writer;
 with Routes;
 with Routes_To_Json.Error_Messages;
 
 procedure Routes_To_Json.Main is
 
-   Expected_Argument_Count    : constant := 2;
-   Problem_Exit_Status        : constant Ada.Command_Line.Exit_Status := 1;
-   Internal_Error_Exit_Status : constant Ada.Command_Line.Exit_Status := 2;
+   Expected_Argument_Count : constant := 2;
 
    Usage : constant String :=
      "usage: routes_to_json <airspace description file> <JSON file>";
@@ -47,7 +46,7 @@ procedure Routes_To_Json.Main is
    procedure Report_Problem (Message : String) is
    begin
       Report (Message);
-      Ada.Command_Line.Set_Exit_Status (Problem_Exit_Status);
+      Ada.Command_Line.Set_Exit_Status (Atsg_Configuration.Problem_Exit_Code);
    end Report_Problem;
 
    procedure Write_Routes
@@ -99,5 +98,6 @@ exception
    when Error : others =>
       Report
         ("internal error: " & Ada.Exceptions.Exception_Information (Error));
-      Ada.Command_Line.Set_Exit_Status (Internal_Error_Exit_Status);
+      Ada.Command_Line.Set_Exit_Status
+        (Atsg_Configuration.Internal_Error_Exit_Code);
 end Routes_To_Json.Main;

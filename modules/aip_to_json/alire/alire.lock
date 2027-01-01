@@ -22,6 +22,15 @@ versions = "*"
 lockfiled = true
 path = "../../libraries/aip_reader"
 [[solution.state]]
+crate = "atsg_configuration"
+fulfilment = "linked"
+pinned = false
+transitivity = "direct"
+versions = "*"
+[solution.state.link]
+lockfiled = true
+path = "../../configuration"
+[[solution.state]]
 crate = "atsg_toolchain"
 fulfilment = "linked"
 pinned = false

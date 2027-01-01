@@ -37,7 +37,9 @@ or in the piece's README.
 
 - Identifiers: callsign and aircraft address (24-bit Mode S address, written
   as six hexadecimal digits, for example `4CA2B6`).
-- Both are optional in exchanged data. No piece may assume they are present.
+- The aircraft address is mandatory in exchanged data, as in ASTERIX CAT021.
+  A record without it is invalid.
+- The callsign is optional. No piece may assume it is present.
 - Two records refer to the same aircraft if at least one identifier present
   in both is equal and no identifier present in both differs.
 - If identifiers present in both records differ, it is a conflict: the
@@ -60,6 +62,25 @@ Example:
 {"date_utc": "2026-12-19", "source": "SIM", "payload": {"time_of_day_s": 36000.0, "callsign": "FIN123", "aircraft_address": "4CA2B6", "latitude_deg": 60.0, "longitude_deg": 16.6667, "flight_level": 0.0}}
 ```
 
+## ASTERIX
+
+- Aircraft data is exchanged as ASTERIX CAT021 (ADS-B target reports)
+  instead of JSON Lines. The edition is a configuration item, and it is
+  referred to wherever CAT021 is encoded or decoded.
+- Data items used:
+  - I021/010: SAC/SIC, the identity of the data source
+  - I021/040: target report descriptor
+  - I021/071: time of applicability for position
+  - I021/080: target address
+  - I021/090: quality indicators
+  - I021/130: position in WGS84
+  - I021/145: flight level
+  - I021/170: target identification (callsign)
+  - I021/210: MOPS version, the version of the ADS-B equipment
+- Other items are not sent.
+- CAT021 carries no UTC date, so the date is not exchanged.
+- Time, position and flight level follow the conventions above.
+
 ## Static configuration
 
 - Airspace is described in the pseudo-AIP format defined in
@@ -81,19 +102,19 @@ Example:
   documents refer to it.
 - Exception: versions of the compiler and the Ada libraries are recorded only
   in `toolchain/alire.toml`.
-- All simulated aircraft have identical ADS-B equipment.
 - A new edition or version is recorded only together with the code that
   supports it.
 
 ## Executables
 
-- Exit code 0: success. Exit code 1: the program reported a problem with
-  its input, output or command line. Exit code 2: internal error, a bug.
+- A module exits with code 0 on success, as is usual on Linux. It has one
+  exit code for a problem with its input, output or command line, and another
+  for an internal error, which is a bug. Both are configuration items.
 - Problems are reported on standard error, one line each, as
   `<file>:<line>: <message>`, or `<file>: <message>` when no line applies,
   so that editors can jump to the line.
 - The main procedure has one last-resort exception handler for `others`.
-  It reports an internal error and sets exit code 2. This is the only
+  It reports an internal error and sets its exit code. This is the only
   place where `others` is handled.
 
 ## JavaScript
