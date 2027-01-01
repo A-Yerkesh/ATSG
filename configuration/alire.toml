@@ -1,0 +1,15 @@
+name = "atsg_configuration"
+description = "Versions and values that all ATSG modules and libraries agree on"
+version = "0.1.0-dev"
+authors = ["Arman Yerkesh"]
+
+[configuration]
+generate_ada = false
+generate_gpr = false
+generate_c = false
+
+[[depends-on]]
+atsg_toolchain = "*"
+
+[[pins]]
+atsg_toolchain = { path = "../toolchain" }

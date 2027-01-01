@@ -1,0 +1,16 @@
+--  Builds the library of versions and values that all modules and libraries
+--  agree on.
+
+with "build_switches.gpr";
+
+library project Atsg_Configuration is
+
+   for Source_Dirs use ("src");
+   for Object_Dir use "obj/library";
+   for Library_Name use "atsg_configuration";
+   for Library_Kind use "static";
+   for Library_Dir use "lib";
+
+   package Compiler renames Build_Switches.Compiler;
+
+end Atsg_Configuration;

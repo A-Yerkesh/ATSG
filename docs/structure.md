@@ -17,6 +17,8 @@ ATSG/
   toolchain/                  crate atsg_toolchain: versions and build switches
     alire.toml                exact versions of toolchain and libraries
     build_switches.gpr        compiler and binder switches shared by all Ada modules
+  configuration/              crate atsg_configuration: versions and values that
+                              all modules and libraries agree on, no tests
   modules/                    Ada modules with no more specific group
     aip_to_json/              converts the pseudo-AIP airspace description to JSON
       alire.toml

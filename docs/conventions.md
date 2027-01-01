@@ -71,6 +71,20 @@ Example:
   `routes_to_json` writes them in the JSON format defined in
   `docs/route_format.md`, which the air situation display reads.
 
+## Configuration items
+
+- A configuration item is a version or value that several parts of ATSG must
+  agree on, for example the edition of an ASTERIX category or the ADS-B
+  equipment of the simulated aircraft.
+- Configuration items are recorded only in the Ada package
+  `Atsg_Configuration`. Code uses its constants and never repeats the values;
+  documents refer to it.
+- Exception: versions of the compiler and the Ada libraries are recorded only
+  in `toolchain/alire.toml`.
+- All simulated aircraft have identical ADS-B equipment.
+- A new edition or version is recorded only together with the code that
+  supports it.
+
 ## Executables
 
 - Exit code 0: success. Exit code 1: the program reported a problem with
