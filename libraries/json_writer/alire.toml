@@ -11,8 +11,10 @@ generate_c = false
 [[depends-on]]
 atsg_toolchain = "*"
 aeronautical_data = "*"
+routes = "*"
 aunit = "*"
 
 [[pins]]
 atsg_toolchain = { path = "../../toolchain" }
 aeronautical_data = { path = "../aeronautical_data" }
+routes = { path = "../routes" }

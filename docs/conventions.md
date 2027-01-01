@@ -66,9 +66,10 @@ Example:
   `docs/airspace_format.md`. It is the single source of airspace data.
 - `aip_to_json` converts it to the JSON format defined in
   `docs/json_format.md`, which the air situation display reads.
-- Routes between aerodromes are described in the JSON format defined in
-  `docs/route_format.md`. They refer to aerodromes and significant points by
-  name and hold no coordinates.
+- Routes between aerodromes are defined in the library `routes`, by the names
+  of their aerodromes and significant points, without coordinates.
+  `routes_to_json` writes them in the JSON format defined in
+  `docs/route_format.md`, which the air situation display reads.
 
 ## Executables
 

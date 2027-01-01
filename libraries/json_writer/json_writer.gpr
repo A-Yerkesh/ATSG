@@ -1,7 +1,8 @@
---  Builds the library that writes aeronautical data as JSON.
+--  Builds the library that writes aeronautical data and routes as JSON.
 
 with "build_switches.gpr";
 with "aeronautical_data.gpr";
+with "routes.gpr";
 
 library project Json_Writer is
 

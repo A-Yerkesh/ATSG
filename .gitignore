@@ -9,3 +9,5 @@ config/
 # Generated data.
 /data/airspace.json
 /data/airspace.json.tmp
+/data/routes.json
+/data/routes.json.tmp

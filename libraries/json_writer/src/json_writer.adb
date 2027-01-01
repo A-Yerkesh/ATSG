@@ -1,4 +1,5 @@
 with Ada.Directories;
+with Ada.Strings.Bounded;
 with Ada.Text_IO;
 with Interfaces;
 with Json_Writer.Utilities;
@@ -7,6 +8,7 @@ package body Json_Writer is
 
    use type Interfaces.IEEE_Float_64;
    use type Aeronautical_Data.Corner_Count_Type;
+   use type Aeronautical_Data.Significant_Point_Count_Type;
 
    Degree_Decimals       : constant := 6;
    Flight_Level_Decimals : constant := 2;
@@ -26,6 +28,28 @@ package body Json_Writer is
    --    A + V + P + 8             }
    Lines_Around_Objects : constant := 8;
    First_Aerodrome_Line : constant := 3;
+
+   --  Lines of the document for R routes:
+   --    1             {
+   --    2               "routes": [
+   --    3 .. R + 2        one route on each line
+   --    R + 3           ]
+   --    R + 4         }
+   Lines_Around_Routes : constant := 4;
+   First_Route_Line    : constant := 3;
+
+   Quotes_Length    : constant := 2;
+   Separator_Length : constant := 2;
+
+   --  Room for the names of all points of a route, each in quotes and
+   --  followed by a separator:
+   --    10 * (24 + 2 + 2) = 280
+   Max_Point_Names_Length : constant :=
+     Aeronautical_Data.Max_Significant_Points_Count
+     * (Aeronautical_Data.Max_Name_Length + Quotes_Length + Separator_Length);
+
+   package Point_Names_Texts is new Ada.Strings.Bounded.Generic_Bounded_Length
+     (Max => Max_Point_Names_Length);
 
    Array_Indent     : constant String := "  ";
    Object_Indent    : constant String := "    ";
@@ -148,6 +172,23 @@ package body Json_Writer is
        & Separator & Position_Fields (Point.Position)
        & "}");
 
+   --  The names of significant points as a JSON array, e.g.
+   --  ["ARNIK", "BELOS"], or [] if there are no points.
+   function Point_Names_Json
+     (Points : Aeronautical_Data.Significant_Points_Array_Type) return String;
+
+   --  A route as a JSON object, e.g. {"name": "APTW-APTE", "departure":
+   --  "APTW", "points": ["ARNIK", "BELOS"], "destination": "APTE"}.
+   function Route_Json (Route : Routes.Route_Type) return String is
+     ("{" & Field ("name", Name_Json (Route.Name))
+      & Separator
+      & Field ("departure", Name_Json (Route.Departure.Name))
+      & Separator
+      & Field ("points", Point_Names_Json (Route.Intermediate_Points))
+      & Separator
+      & Field ("destination", Name_Json (Route.Destination.Name))
+      & "}");
+
    --  An object as one line of an array, with a comma after it unless it is
    --  the last one.
    function Array_Line (Object : String; Is_Last : Boolean) return String is
@@ -175,19 +216,17 @@ package body Json_Writer is
    --  "data/airspace.json", and tells whether it could be renamed.
    function Rename_File (Old_Name : String; New_Name : String) return Boolean;
 
-   --  Writes every line of the JSON document to an open file, and tells
-   --  whether all of them were written.
-   function Write_All_Lines
-     (File : Ada.Text_IO.File_Type;
-      Data : Aeronautical_Data.Aeronautical_Data_Type) return Boolean;
-
-   --  Writes the document to the temporary file that was created for it,
-   --  closes it and puts it in place of the named file.
-   function Write_And_Replace
-     (Data           : Aeronautical_Data.Aeronautical_Data_Type;
-      File           : in out Ada.Text_IO.File_Type;
-      Temporary_Name : String;
-      File_Name      : String) return Write_Result_Type;
+   --  Writes the JSON document of any kind of data, given the number of its
+   --  lines and the text of each line, to the named file, replacing it if it
+   --  exists, and returns whether that succeeded.
+   generic
+      type Data_Type (<>) is private;
+      with function Line_Count (Data : Data_Type) return Positive;
+      with function Json_Line
+        (Data : Data_Type; Number : Positive) return String;
+   function Write_Document
+     (Data      : Data_Type;
+      File_Name : String) return Write_Result_Type;
 
    function Corners_Json
      (Corners : Aeronautical_Data.Corners_Type) return String
@@ -340,58 +379,121 @@ package body Json_Writer is
          return False;
    end Rename_File;
 
-   function Write_All_Lines
-     (File : Ada.Text_IO.File_Type;
-      Data : Aeronautical_Data.Aeronautical_Data_Type) return Boolean
+   function Point_Names_Json
+     (Points : Aeronautical_Data.Significant_Points_Array_Type) return String
    is
-      Has_Failed : Boolean := False;
+      Joined : Point_Names_Texts.Bounded_String :=
+        Point_Names_Texts.Null_Bounded_String;
    begin
-      for Number in 1 .. Line_Count (Data) loop
-         exit when Has_Failed;
-         Has_Failed := not Write_Line (File, Json_Line (Data, Number));
+      for Index in Points'Range loop
+         Point_Names_Texts.Append (Joined, Name_Json (Points (Index).Name));
+         if Index < Points'Last then
+            Point_Names_Texts.Append (Joined, Separator);
+         end if;
       end loop;
-      return not Has_Failed;
-   end Write_All_Lines;
+      return "[" & Point_Names_Texts.To_String (Joined) & "]";
+   end Point_Names_Json;
 
-   function Write_And_Replace
-     (Data           : Aeronautical_Data.Aeronautical_Data_Type;
-      File           : in out Ada.Text_IO.File_Type;
-      Temporary_Name : String;
-      File_Name      : String) return Write_Result_Type
+   function Line_Count (Data : Routes.Routes_Array_Type) return Positive is
+     (Data'Length + Lines_Around_Routes);
+
+   function Json_Line
+     (Data   : Routes.Routes_Array_Type;
+      Number : Positive) return String
    is
-      All_Lines_Written : constant Boolean := Write_All_Lines (File, Data);
-      Closed            : constant Boolean := Close_File (File);
-      Old_File_Removed  : constant Boolean :=
-        All_Lines_Written and then Closed
-        and then Delete_If_Exists (File_Name);
-      Replaced          : constant Boolean :=
-        Old_File_Removed and then Rename_File (Temporary_Name, File_Name);
+      Routes_End_Line : constant Positive := First_Route_Line + Data'Length;
    begin
       return
-        (if Replaced then
-           (Written_Successfully => True)
-         elsif not All_Lines_Written or else not Closed then
-           (Written_Successfully => False, Error => Cannot_Write_File)
-         elsif not Replaced then
-           (Written_Successfully => False, Error => Cannot_Replace_File)
+        (if Number = 1 then
+           "{"
+         elsif Number = 2 then
+           Array_Indent & Utilities.Json_String ("routes") & ": ["
+         elsif Number < Routes_End_Line then
+           Array_Line
+             (Route_Json
+                (Data (Routes.Route_Index_Type
+                         (Number - First_Route_Line + 1))),
+              Is_Last => Number = Routes_End_Line - 1)
+         elsif Number = Routes_End_Line then
+           Array_Indent & "]"
          else
-           (Written_Successfully => False, Error => Unexpected_Error));
-   end Write_And_Replace;
+           "}");
+   end Json_Line;
+
+   function Write_Document
+     (Data      : Data_Type;
+      File_Name : String) return Write_Result_Type
+   is
+      --  Writes every line of the JSON document to an open file, and tells
+      --  whether all of them were written.
+      function Write_All_Lines (File : Ada.Text_IO.File_Type) return Boolean;
+
+      --  Writes the document to the temporary file that was created for it,
+      --  closes it and puts it in place of the named file.
+      function Write_And_Replace
+        (File           : in out Ada.Text_IO.File_Type;
+         Temporary_Name : String) return Write_Result_Type;
+
+      function Write_All_Lines (File : Ada.Text_IO.File_Type) return Boolean
+      is
+         Has_Failed : Boolean := False;
+      begin
+         for Number in 1 .. Line_Count (Data) loop
+            exit when Has_Failed;
+            Has_Failed := not Write_Line (File, Json_Line (Data, Number));
+         end loop;
+         return not Has_Failed;
+      end Write_All_Lines;
+
+      function Write_And_Replace
+        (File           : in out Ada.Text_IO.File_Type;
+         Temporary_Name : String) return Write_Result_Type
+      is
+         All_Lines_Written : constant Boolean := Write_All_Lines (File);
+         Closed            : constant Boolean := Close_File (File);
+         Old_File_Removed  : constant Boolean :=
+           All_Lines_Written and then Closed
+           and then Delete_If_Exists (File_Name);
+         Replaced          : constant Boolean :=
+           Old_File_Removed and then Rename_File (Temporary_Name, File_Name);
+      begin
+         return
+           (if Replaced then
+              (Written_Successfully => True)
+            elsif not All_Lines_Written or else not Closed then
+              (Written_Successfully => False, Error => Cannot_Write_File)
+            elsif not Replaced then
+              (Written_Successfully => False, Error => Cannot_Replace_File)
+            else
+              (Written_Successfully => False, Error => Unexpected_Error));
+      end Write_And_Replace;
+
+      Temporary_File_Name : constant String := File_Name & Temporary_Suffix;
+      File                : Ada.Text_IO.File_Type;
+      Created             : constant Boolean :=
+        Create_For_Writing (File, Temporary_File_Name);
+   begin
+      return
+        (if Created then
+           Write_And_Replace (File, Temporary_File_Name)
+         else
+           (Written_Successfully => False, Error => Cannot_Create_File));
+   end Write_Document;
+
+   function Write_Aeronautical_Data is new Write_Document
+     (Aeronautical_Data.Aeronautical_Data_Type, Line_Count, Json_Line);
+
+   function Write_Routes is new Write_Document
+     (Routes.Routes_Array_Type, Line_Count, Json_Line);
 
    function Write
      (Data      : Aeronautical_Data.Aeronautical_Data_Type;
       File_Name : String) return Write_Result_Type
-   is
-      Temporary_Name : constant String := File_Name & Temporary_Suffix;
-      File           : Ada.Text_IO.File_Type;
-      Created        : constant Boolean :=
-        Create_For_Writing (File, Temporary_Name);
-   begin
-      return
-        (if Created then
-           Write_And_Replace (Data, File, Temporary_Name, File_Name)
-         else
-           (Written_Successfully => False, Error => Cannot_Create_File));
-   end Write;
+   is (Write_Aeronautical_Data (Data, File_Name));
+
+   function Write
+     (Data      : Routes.Routes_Array_Type;
+      File_Name : String) return Write_Result_Type
+   is (Write_Routes (Data, File_Name));
 
 end Json_Writer;

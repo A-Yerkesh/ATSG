@@ -1,0 +1,26 @@
+name = "routes_to_json"
+description = "Writes the predefined routes between aerodromes as JSON"
+version = "0.1.0-dev"
+authors = ["Arman Yerkesh"]
+
+executables = ["routes_to_json"]
+
+[configuration]
+generate_ada = false
+generate_gpr = false
+generate_c = false
+
+[[depends-on]]
+atsg_toolchain = "*"
+aeronautical_data = "*"
+aip_reader = "*"
+json_writer = "*"
+routes = "*"
+aunit = "*"
+
+[[pins]]
+atsg_toolchain = { path = "../../toolchain" }
+aeronautical_data = { path = "../../libraries/aeronautical_data" }
+aip_reader = { path = "../../libraries/aip_reader" }
+json_writer = { path = "../../libraries/json_writer" }
+routes = { path = "../../libraries/routes" }

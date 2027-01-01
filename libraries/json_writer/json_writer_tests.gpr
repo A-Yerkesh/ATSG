@@ -1,8 +1,10 @@
---  Builds the tests of the library that writes aeronautical data as JSON.
+--  Builds the tests of the library that writes aeronautical data and routes
+--  as JSON.
 
 with "build_switches.gpr";
 with "aunit.gpr";
 with "aeronautical_data.gpr";
+with "routes.gpr";
 
 project Json_Writer_Tests is
 

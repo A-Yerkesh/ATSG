@@ -1,8 +1,8 @@
 # Route JSON format
 
-The planned routes between aerodromes, written by hand in `data/routes.json`
-and read by the air situation display. One JSON document, not a JSON Lines
-stream: it is static configuration, read once at start.
+The predefined routes between aerodromes, written by `routes_to_json` to
+`data/routes.json` and read by the air situation display. One JSON document,
+not a JSON Lines stream: it is static configuration, read once at start.
 
 ## Document
 

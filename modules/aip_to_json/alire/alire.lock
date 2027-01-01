@@ -185,4 +185,13 @@ versions = "*"
 [solution.state.link]
 lockfiled = true
 path = "../../libraries/json_writer"
+[[solution.state]]
+crate = "routes"
+fulfilment = "linked"
+pinned = false
+transitivity = "direct"
+versions = "~0.1.0-dev"
+[solution.state.link]
+lockfiled = true
+path = "../../libraries/routes"
 

@@ -256,9 +256,119 @@ package body Json_Writer.Tests is
          "missing folder not reported");
    end Test_Missing_Folder;
 
+   --  A route through two points, and a direct route.
+   Sample_Routes : constant Routes.Routes_Array_Type :=
+     [(Intermediate_Point_Count => 2,
+       Name                     => Name_Of ("APTW-APTE"),
+       Departure                =>
+         (Name               => Name_Of ("APTW"),
+          Reference_Position => Position_Of (60.0, 17.0)),
+       Intermediate_Points      =>
+         [(Name => Name_Of ("BELOS"), Position => Position_Of (60.5, 21.75)),
+          (Name => Name_Of ("CORDA"), Position => Position_Of (60.5, 25.0))],
+       Destination              =>
+         (Name               => Name_Of ("APTE"),
+          Reference_Position => Position_Of (60.0, 33.0))),
+      (Intermediate_Point_Count => 0,
+       Name                     => Name_Of ("APTE-APTW"),
+       Departure                =>
+         (Name               => Name_Of ("APTE"),
+          Reference_Position => Position_Of (60.0, 33.0)),
+       Intermediate_Points      => [],
+       Destination              =>
+         (Name               => Name_Of ("APTW"),
+          Reference_Position => Position_Of (60.0, 17.0)))];
+
+   --  Fails the test unless the line of the document of the routes is the
+   --  expected one.
+   procedure Assert_Route_Line
+     (Data     : Routes.Routes_Array_Type;
+      Number   : Positive;
+      Expected : String);
+
+   procedure Assert_Route_Line
+     (Data     : Routes.Routes_Array_Type;
+      Number   : Positive;
+      Expected : String)
+   is
+      Actual : constant String := Json_Line (Data, Number);
+   begin
+      Assert
+        (Actual = Expected,
+         "line" & Positive'Image (Number) & ": got " & Actual
+         & ", expected " & Expected);
+   end Assert_Route_Line;
+
+   --  Writes an empty array when there are no routes.
+   procedure Test_No_Routes
+     (Test : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_No_Routes
+     (Test : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (Test);
+      No_Routes : constant Routes.Routes_Array_Type := [];
+   begin
+      Assert (Line_Count (No_Routes) = 4, "lines of no routes");
+      Assert_Route_Line (No_Routes, 1, "{");
+      Assert_Route_Line (No_Routes, 2, "  ""routes"": [");
+      Assert_Route_Line (No_Routes, 3, "  ]");
+      Assert_Route_Line (No_Routes, 4, "}");
+   end Test_No_Routes;
+
+   --  Writes each route on its own line, with the names of its aerodromes
+   --  and points but without positions.
+   procedure Test_Route_Lines
+     (Test : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Route_Lines
+     (Test : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (Test);
+   begin
+      Assert (Line_Count (Sample_Routes) = 6, "lines of sample routes");
+      Assert_Route_Line (Sample_Routes, 2, "  ""routes"": [");
+      Assert_Route_Line
+        (Sample_Routes, 3,
+         "    {""name"": ""APTW-APTE"", ""departure"": ""APTW"","
+         & " ""points"": [""BELOS"", ""CORDA""],"
+         & " ""destination"": ""APTE""},");
+      Assert_Route_Line
+        (Sample_Routes, 4,
+         "    {""name"": ""APTE-APTW"", ""departure"": ""APTE"","
+         & " ""points"": [], ""destination"": ""APTW""}");
+      Assert_Route_Line (Sample_Routes, 5, "  ]");
+      Assert_Route_Line (Sample_Routes, 6, "}");
+   end Test_Route_Lines;
+
+   --  Writes every line of the routes to the file.
+   procedure Test_Write_Routes
+     (Test : in out AUnit.Test_Cases.Test_Case'Class);
+
+   procedure Test_Write_Routes
+     (Test : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (Test);
+      Writing : constant Write_Result_Type :=
+        Write (Sample_Routes, Output_File_Name);
+      File    : Ada.Text_IO.File_Type;
+   begin
+      Assert (Writing.Written_Successfully, "routes not written");
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Output_File_Name);
+      for Number in 1 .. Line_Count (Sample_Routes) loop
+         Assert_Route_Line
+           (Sample_Routes, Number, Ada.Text_IO.Get_Line (File));
+      end loop;
+      Assert (Ada.Text_IO.End_Of_File (File), "file has more lines");
+      Ada.Text_IO.Close (File);
+   end Test_Write_Routes;
+
    overriding procedure Register_Tests (Test : in out Test_Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (Test, Test_No_Routes'Access, "no routes");
+      Register_Routine (Test, Test_Route_Lines'Access, "sample routes");
+      Register_Routine (Test, Test_Write_Routes'Access, "write routes");
       Register_Routine (Test, Test_Line_Count'Access, "line count");
       Register_Routine (Test, Test_Empty_Lines'Access, "empty data");
       Register_Routine (Test, Test_Sample_Lines'Access, "sample data");
