@@ -40,10 +40,12 @@ or in the piece's README.
 - The aircraft address is mandatory in exchanged data, as in ASTERIX CAT021.
   A record without it is invalid.
 - The callsign is optional. No piece may assume it is present.
-- Two records refer to the same aircraft if at least one identifier present
-  in both is equal and no identifier present in both differs.
-- If identifiers present in both records differ, it is a conflict: the
-  records are not associated and the conflict is reported.
+- Two records refer to the same aircraft if their aircraft addresses are
+  equal. No other information is used to identify an aircraft.
+- Missing optional information, such as the callsign, is not a problem.
+- Not implemented yet: optional information that differs from what is
+  expected for the aircraft with that address, for example another callsign,
+  is a conflict and is flagged. The record still belongs to that aircraft.
 
 ## Exchange format
 
@@ -80,6 +82,23 @@ Example:
 - Other items are not sent.
 - CAT021 carries no UTC date, so the date is not exchanged.
 - Time, position and flight level follow the conventions above.
+
+## Transport
+
+- ASTERIX data blocks are sent over UDP, one data block per datagram.
+- They are sent to one receiver on the same computer (unicast). Multicast,
+  one sender to many receivers, may replace it later.
+- The address and the port are configuration items. The port is the one
+  registered for ASTERIX by IANA.
+
+## Display snapshot
+
+- The display reads a snapshot of the current state, `data/aircraft.json`,
+  which is replaced at a fixed interval. The interval is a configuration item.
+- This is an exception to the JSON Lines rule: a snapshot is presentation
+  output, not an exchange stream.
+- The snapshot is written to a temporary file, which is then renamed, so the
+  display never reads a half-written file.
 
 ## Static configuration
 
@@ -149,6 +168,33 @@ subtype Latitude_Deg_Type is Degrees_Type range -90.0 .. 90.0;
 
 Latitude_Deg : Latitude_Deg_Type := 0.0;
 ```
+
+## Identity and state in Ada records
+
+A record that describes an object that changes over time keeps what
+identifies the object apart from what changes. The changing values form a
+record of their own, nested in the first one as the component `State`.
+
+```ada
+type Aircraft_State_Type is record
+   Time_Of_Day_S : Time_Of_Day_S_Type;
+   Position      : Aeronautical_Data.Position_Type;
+   Flight_Level  : Flight_Level_Type;
+end record;
+
+type Aircraft_Type is record
+   Address  : Aircraft_Address_Type;
+   Callsign : Callsign_Type;
+   State    : Aircraft_State_Type;
+end record;
+```
+
+- The state is replaced as a whole, never one component at a time, so its
+  values always belong to the same moment.
+- A subprogram that calculates a change returns only the new state, so it
+  cannot change the identity.
+- Ada does not enforce that the identity stays the same. That is checked in
+  review.
 
 ## Layout of Ada packages
 

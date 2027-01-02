@@ -1,0 +1,16 @@
+--  Builds the library of types for aircraft.
+
+with "build_switches.gpr";
+with "aeronautical_data.gpr";
+
+library project Aircraft is
+
+   for Source_Dirs use ("src");
+   for Object_Dir use "obj/library";
+   for Library_Name use "aircraft";
+   for Library_Kind use "static";
+   for Library_Dir use "lib";
+
+   package Compiler renames Build_Switches.Compiler;
+
+end Aircraft;

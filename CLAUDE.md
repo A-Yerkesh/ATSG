@@ -48,7 +48,7 @@ decided when its module is finished, not in advance.
 
 | # | Topic |
 |---|---|
-| 1 | ATM/ATC: airspace structure, sectors, handover (**current**) |
+| 1 | ATM/ATC: airspace structure, sectors, handover |
 | 2 | Surveillance sensors and their errors |
 | 3 | ATM system architecture |
 | 4 | ASTERIX |
@@ -63,7 +63,8 @@ decided when its module is finished, not in advance.
 | 13 | C |
 | 14 | Ada in depth (SPARK) |
 
-Plan and code only the current piece. Do not prepare future pieces in advance.
+The current goal is the chain flight_simulator → ASTERIX CAT021 over UDP →
+surveillance_gateway → display. Work only on that goal.
 
 ## Conventions
 

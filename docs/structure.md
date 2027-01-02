@@ -30,6 +30,7 @@ ATSG/
   libraries/                  Ada libraries, each laid out like a module
     aeronautical_data/        types for aerodromes, airspace volumes and points
     aip_reader/               reads aeronautical data from a pseudo-AIP file
+    aircraft/                 types for aircraft: identification, position, level
     json_writer/              writes aeronautical data and routes as JSON
     routes/                   predefined routes between aerodromes
   hmi/                        air situation display (HTML, JavaScript)
@@ -56,7 +57,8 @@ ATSG/
 - A library never depends on a module, and libraries do not depend on each
   other in a circle.
 - A library does not store the data it reads or writes: the caller owns it.
-- `aip_reader`, `json_writer` and `routes` all depend on `aeronautical_data`.
+- `aip_reader`, `aircraft`, `json_writer` and `routes` all depend on
+  `aeronautical_data`.
   `json_writer` also depends on `routes`.
 - The rules below for modules, on versions, build switches and tests, hold
   for libraries too.
